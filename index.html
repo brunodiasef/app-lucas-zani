@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f5f7; --panel:#ffffff; --ink:#1b1d22; --muted:#6b7280; --line:#e5e7eb;
+  --bg:#eceef2; --panel:#ffffff; --ink:#1b1d22; --muted:#6b7280; --line:#e5e7eb;
   --side:#16181d; --side-ink:#c9ccd3; --side-hover:#23262d;
   --laranja:#ec9a3c; --amarelo:#f5d10f; --rosa:#ec7fa9; --azul:#5fa8f0;
   --verde:#22a06b; --vermelho:#e5484d;
@@ -72,12 +72,10 @@ button{font:inherit;cursor:pointer}
 .g2{grid-template-columns:repeat(2,1fr)}
 .g6{grid-template-columns:repeat(3,1fr)}
 .g6>:nth-child(7):last-child{grid-column:1 / -1}
-.kpi-ini .rot{font-size:14px;font-weight:600;color:var(--ink)}
-.kpi-ini .val{margin-top:8px}
 .lista-atras{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .lista-atras li{position:relative;padding-left:14px;font-size:14px;color:var(--ink);line-height:1.35}
 .lista-atras li::before{content:"";position:absolute;left:0;top:.45em;width:7px;height:7px;border-radius:50%;background:var(--vermelho)}
-.cartao{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.cartao{background:var(--panel);border:1px solid #e2e5ea;border-radius:var(--radius);padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .cartao h3{margin:0 0 12px;font-size:15px}
 .kpi .rot{color:var(--muted);font-size:12px;font-weight:500}
 .kpi .val{font-size:24px;font-weight:700;margin-top:6px}
@@ -85,6 +83,17 @@ button{font:inherit;cursor:pointer}
 .kpi-link{position:relative;display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
 .kpi-link:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
 .kpi-link:active{transform:scale(.98)}
+.kpi.kpi-ini{border:1px solid rgba(16,24,40,.06);border-radius:16px;padding:16px 18px 18px;background:linear-gradient(180deg,#fff 0%,#fafbfc 100%);
+  box-shadow:0 1px 2px rgba(16,24,40,.06),0 8px 20px -6px rgba(16,24,40,.14)}
+.kpi.kpi-ini:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(16,24,40,.06),0 16px 32px -10px rgba(16,24,40,.26)}
+.kpi.kpi-ini:active{transform:translateY(-1px) scale(.985)}
+.kpi-ini .topo-ini{display:flex;align-items:center;gap:10px}
+.kpi-ini .ico-ini{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;background:#f0f1f4;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(16,24,40,.05)}
+.kpi-ini .ico-ini svg{width:18px;height:18px}
+.kpi.kpi-ini .rot{font-size:14px;font-weight:600;color:var(--ink)}
+.kpi.kpi-ini .val{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:14px;line-height:1.1}
+@media (max-width:760px){.kpi.kpi-ini .val{font-size:24px}.kpi.kpi-ini{padding:14px 14px 16px}}
+@media (prefers-reduced-motion:reduce){.kpi.kpi-ini:hover{transform:none}}
 .kpi-link:focus-visible,.linha-funil:focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
 .linha-funil{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0;padding:7px 6px;border:0;border-radius:8px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .linha-funil:hover{background:#f4f5f7}
@@ -2091,7 +2100,7 @@ function salvarCorretor(D){
   return '';
 }
 
-const cardIni = (id, val, extra='', mais='') => `<button class="cartao kpi kpi-link kpi-ini" data-ir="${id}" ${extra}><div class="rot">${MENU.find(m=>m.id===id).nome}</div><div class="val">${val}</div>${mais}</button>`;
+const cardIni = (id, val, extra='', mais='') => `<button class="cartao kpi kpi-link kpi-ini" data-ir="${id}" ${extra}><div class="topo-ini"><span class="ico-ini" aria-hidden="true">${MENU.find(m=>m.id===id).icone}</span><div class="rot">${MENU.find(m=>m.id===id).nome}</div></div><div class="val">${val}</div>${mais}</button>`;
 function kpi(rot,val,det,cor,alvo){ const miolo = `<div class="faixa" style="background:${cor}"></div><div class="rot">${rot}</div><div class="val">${val}</div><div class="det">${det}</div>`;
   return alvo ? `<button class="cartao kpi kpi-link" ${alvo} aria-label="${rot}: abrir">${miolo}</button>` : `<div class="cartao kpi">${miolo}</div>`; }
 function subabas(tela,itens,atual){return `<div class="subabas">${itens.map(([id,n])=>`<button class="subaba ${id===atual?'ativa':''}" data-sub="${tela}:${id}">${n}</button>`).join('')}</div>`}
