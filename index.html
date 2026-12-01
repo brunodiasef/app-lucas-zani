@@ -71,6 +71,7 @@ button{font:inherit;cursor:pointer}
 .g3{grid-template-columns:repeat(3,1fr)}
 .g2{grid-template-columns:repeat(2,1fr)}
 .g6{grid-template-columns:repeat(3,1fr)}
+.g6>:nth-child(7):last-child{grid-column:1 / -1}
 .cartao{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
 .cartao h3{margin:0 0 12px;font-size:15px}
 .kpi .rot{color:var(--muted);font-size:12px;font-weight:500}
@@ -965,8 +966,7 @@ const fluxo = itens => `<div class="fluxo">${itens.map(i =>
 const TELAS = {
   inicio(){
     const receber = estado.vendas.reduce((s,v)=>s+comAReceber(v),0);
-    const proximas = estado.tarefas.filter(t=>!t.feita).sort((a,b)=>a.quando-b.quando).slice(0,3);
-    const C = estado.clientes, pre = C.filter(c=>c.pre).length;
+    const C = estado.clientes, pre = C.filter(c=>c.pre).length, unid = estado.lancamentos.flatMap(l=>l.unidades);
     return cab(saudacao()+', Lucas','Resumo do dia da imobiliária.') + `
     <div class="grade g6">
       ${kpi('Negociações ativas', estado.negocios.length, 'no funil de vendas', 'var(--amarelo)', 'data-ir="negociacao"')}
@@ -975,13 +975,9 @@ const TELAS = {
       ${kpi('Imóveis disponíveis', estado.imoveis.filter(i=>i.status==='Disponível').length, 'na carteira', 'var(--azul)', 'data-ir="imoveis" data-ir-limpa="1"')}
       ${kpi('Clientes', C.length, pre ? plural(pre,'pré-cadastro a completar','pré-cadastros a completar') : 'na carteira', 'var(--rosa)', 'data-ir="clientes"')}
       ${kpi('Cadastro', estado.corretores.length+C.length+estado.imoveis.length, `${C.length} clientes · ${estado.corretores.length} corretores · ${estado.imoveis.length} imóveis`, 'var(--verde)', 'data-ir="cadastro"')}
+      ${kpi('Lançamentos', unid.filter(u=>u.st==='disp').length, `unidades disponíveis em ${plural(estado.lancamentos.length,'lançamento','lançamentos')}`, '#7c5cd6', 'data-ir="lancamentos"')}
     </div>
-    <div style="margin-top:16px">
-      <div class="cartao"><h3>Próximas tarefas</h3>
-        ${proximas.map(linhaTarefa).join('') || '<p style="color:var(--muted)">Nenhuma tarefa pendente.</p>'}
-        <button class="btn sec peq" data-ir="tarefas">Ver todas →</button>
-      </div>
-    </div>`;
+`;
   },
 
   financeiro(){
