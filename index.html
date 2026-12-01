@@ -354,6 +354,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .sel-cad{display:flex;flex-direction:column;gap:6px;max-width:520px}
 .sel-cad span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .painel-cad{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:520px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fafbfc}
+.painel-cad-foto{display:block;width:100%;height:200px;object-fit:cover;border-radius:8px;background:#dfe3e9}
 .painel-cad-txt{min-width:0}.painel-cad-txt b{display:block}.painel-cad-txt small{color:var(--muted)}
 .sels-cli{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .sels-cli label,.sel-unid{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -1159,7 +1160,7 @@ const TELAS = {
     const seletor = (rot, ops, atual) => `<label class="sel-cad"><span>${rot}</span>
       <select class="sel-f" data-sel-cad="${sub}" aria-label="${rot}"><option value="">Escolha (${ops.length})</option>
         ${ops.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(atual)?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
-    const painel = (titulo, linha, botoes) => `<div class="painel-cad"><div class="painel-cad-txt"><b>${titulo}</b><small>${linha}</small></div><div class="acoes-cli">${botoes}</div></div>`;
+    const painel = (titulo, linha, botoes, img='') => `<div class="painel-cad">${img ? `<img class="painel-cad-foto" src="${img}" alt="Foto de ${esc(titulo)}">` : ''}<div class="painel-cad-txt"><b>${titulo}</b><small>${linha}</small></div><div class="acoes-cli">${botoes}</div></div>`;
     let corpo;
     if (sub==='clientes'){
       const c = clientePorNome(S.clientes);
@@ -1177,7 +1178,7 @@ const TELAS = {
       const ix = S.imoveis==null || S.imoveis==='' ? -1 : Number(S.imoveis), i = estado.imoveis[ix];
       corpo = seletor('Imóvel', estado.imoveis.map((i,k)=>[k, i.nome]).sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')), i ? ix : '') +
         (i ? painel(i.nome, [categoriaImovel(i), i.area+' m²', real(i.valor), i.status].join(' · '),
-          `<button class="btn peq" data-editar-imo="${ix}">Editar</button>`) : '');
+          `<button class="btn peq" data-editar-imo="${ix}">Editar</button>`, i.foto ? foto(i.foto) : '') : '');
     }
     const rot = {clientes:'cliente',corretor:'corretor',imoveis:'imóvel'}[sub];
     return cab('Cadastro','Clientes, corretores e imóveis.', `<button class="btn" data-acao="cadastrar">+ Cadastrar ${rot}</button>`) +
