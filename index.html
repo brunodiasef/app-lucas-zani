@@ -70,6 +70,16 @@ button{font:inherit;cursor:pointer}
 .kpi .rot{color:var(--muted);font-size:12px;font-weight:500}
 .kpi .val{font-size:24px;font-weight:700;margin-top:6px}
 .kpi .det{font-size:12px;color:var(--muted);margin-top:4px}
+.kpi-link{position:relative;display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.kpi-link:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.kpi-link:active{transform:scale(.98)}
+.kpi-link:focus-visible,.linha-funil:focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
+.cartao.kpi-link{padding-right:28px}
+.kpi-link .faixa{margin-right:-14px}
+.kpi-seta{position:absolute;bottom:12px;right:12px;font-size:20px;line-height:1;color:var(--muted)}
+.linha-funil{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0;padding:7px 6px;border:0;border-radius:8px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.linha-funil:hover{background:#f4f5f7}
+.linha-funil .kpi-seta{position:static;font-size:18px}
 .faixa{height:4px;border-radius:4px;margin-bottom:14px}
 
 /* fluxo (setas do organograma) */
@@ -928,18 +938,18 @@ const TELAS = {
     const proximas = estado.tarefas.filter(t=>!t.feita).sort((a,b)=>a.quando-b.quando).slice(0,3);
     return cab(saudacao()+', Lucas','Resumo do dia da imobiliária.') + `
     <div class="grade g4">
-      ${kpi('Negociações ativas', estado.negocios.length, 'no funil de vendas', 'var(--amarelo)')}
-      ${kpi('Comissão a receber', real(receber), 'aguardando pagamento', 'var(--laranja)')}
-      ${kpi('Tarefas atrasadas', atrasadas(), 'não marcadas como realizadas', 'var(--vermelho)')}
-      ${kpi('Imóveis disponíveis', estado.imoveis.filter(i=>i.status==='Disponível').length, 'na carteira', 'var(--azul)')}
+      ${kpi('Negociações ativas', estado.negocios.length, 'no funil de vendas', 'var(--amarelo)', 'data-ir="negociacao"')}
+      ${kpi('Comissão a receber', real(receber), 'aguardando pagamento', 'var(--laranja)', 'data-ir="financeiro" data-ir-sub="financeiro:receber" data-ir-mes="todos"')}
+      ${kpi('Tarefas atrasadas', atrasadas(), 'não marcadas como realizadas', 'var(--vermelho)', 'data-ir="tarefas"')}
+      ${kpi('Imóveis disponíveis', estado.imoveis.filter(i=>i.status==='Disponível').length, 'na carteira', 'var(--azul)', 'data-ir="imoveis" data-ir-limpa="1"')}
     </div>
     <div class="grade g2" style="margin-top:16px">
       <div class="cartao"><h3>Funil de negociação</h3>
         ${ETAPAS.map(e=>{const n=estado.negocios.filter(x=>x.etapa===e.id).length;
-          return `<div style="display:flex;align-items:center;gap:10px;margin:8px 0">
+          return `<button class="linha-funil" data-ir="negociacao" data-ir-etapa="${e.id}" aria-label="${e.nome}: ${n} negociações">
             <span style="width:150px;font-size:13px">${e.nome}</span>
             <div style="flex:1;height:10px;background:#eceef2;border-radius:6px"><div style="width:${n/estado.negocios.length*100}%;height:100%;background:var(--amarelo);border-radius:6px"></div></div>
-            <b style="width:20px;text-align:right">${n}</b></div>`}).join('')}
+            <b style="width:20px;text-align:right">${n}</b><span class="kpi-seta" aria-hidden="true">›</span></button>`}).join('')}
         <button class="btn sec peq" data-ir="negociacao" style="margin-top:8px">Abrir negociação →</button>
       </div>
       <div class="cartao"><h3>Próximas tarefas</h3>
@@ -1898,7 +1908,8 @@ function salvarCorretor(D){
   return '';
 }
 
-function kpi(rot,val,det,cor){return `<div class="cartao kpi"><div class="faixa" style="background:${cor}"></div><div class="rot">${rot}</div><div class="val">${val}</div><div class="det">${det}</div></div>`}
+function kpi(rot,val,det,cor,alvo){ const miolo = `<div class="faixa" style="background:${cor}"></div><div class="rot">${rot}</div><div class="val">${val}</div><div class="det">${det}</div>`;
+  return alvo ? `<button class="cartao kpi kpi-link" ${alvo} aria-label="${rot}: abrir">${miolo}<span class="kpi-seta" aria-hidden="true">›</span></button>` : `<div class="cartao kpi">${miolo}</div>`; }
 function subabas(tela,itens,atual){return `<div class="subabas">${itens.map(([id,n])=>`<button class="subaba ${id===atual?'ativa':''}" data-sub="${tela}:${id}">${n}</button>`).join('')}</div>`}
 function tab(cols,linhas){return `<table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map(l=>`<tr>${l.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 function linhaTarefa(t){
@@ -2189,6 +2200,11 @@ document.addEventListener('click', e=>{
   else if (d.menu || d.ir){
     const novo = d.menu || d.ir, mudou = novo!==estado.menu || estado.aba!=='zani';
     estado.menu = novo; estado.aba='zani'; estado.mais=false; estado.imovelAberto=null; estado.filtrosAbertos=false;
+    if (d.irSub){ const [t,sb] = d.irSub.split(':'); estado.sub[t] = sb; }
+    if (d.irMes) estado.mesFin = d.irMes;
+    if (d.irEtapa) estado.etapaMob = d.irEtapa;
+    if (d.irLimpa) estado.filtroImo = null;
+    if (d.irSub || d.irMes || d.irEtapa || d.irLimpa){ render(); $('#conteudo').scrollTop = 0; return; }
     if (mudou){ render(); $('#conteudo').scrollTop = 0; return; }
   }
   else if (d.sub){ const [t,s]=d.sub.split(':'); estado.sub[t]=s; }
