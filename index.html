@@ -332,6 +332,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 @keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}50%{box-shadow:0 0 0 9px rgba(229,72,77,0)}}
 @media (prefers-reduced-motion:reduce){.voz-tudo.ouvindo svg,.mic-campo.ouvindo{animation:none}}
 .fala-ao-vivo{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f4f5f7;font-size:14px;color:var(--ink);font-style:italic}
+.ditado-tudo{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:2px dashed #f0c48d;border-radius:12px;background:#fff8ef}
+.ditado-tit{display:flex;gap:12px;align-items:center}
+.ditado-tit svg{width:22px;height:22px;flex:none;padding:9px;box-sizing:content-box;border-radius:50%;background:var(--laranja);color:#1b1d22}
+.ditado-tit b{display:block;font-size:15px;color:var(--ink)}.ditado-tit small{display:block;color:var(--muted);margin-top:3px;font-size:12.5px;line-height:1.35}
+.ditado-tudo textarea{font:inherit;font-size:16px;color:var(--ink);padding:11px 12px;border:1px solid #f0c48d;border-radius:8px;background:#fff;resize:vertical}
+.ditado-tudo textarea:focus{outline:2px solid var(--laranja);outline-offset:1px}
 .campos-rapido{display:grid;gap:14px;margin-top:16px}
 .campos-rapido label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
 .com-mic{display:flex;gap:8px;align-items:flex-start}
@@ -1310,13 +1316,33 @@ function aplicarFala(alvo, texto){
   else if (alvo==='tel') por('tel', formatarTel(digitosFalados(texto)));
   else if (alvo==='interesse') por('interesse', D.interesse.trim() ? D.interesse.trim()+' '+maiuscula1(texto) : maiuscula1(texto));
 }
+const ehIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const usarDitado = () => window.__forcarDitado ?? (ehIOS || !Reconhecedor);
+// texto ditado pelo teclado -> nome, telefone e interesse
+function aplicarDitado(texto){
+  const j = estado.janela; if (!j || j.tipo!=='rapido') return;
+  const r = interpretarFala(texto), D = j.d;
+  const por = (campo,val) => { D[campo] = val; const el = document.querySelector(`[data-ni-txt="${campo}"]`); if (el && el.value!==val) el.value = val; };
+  if (r.nome) por('nome', r.nome);
+  if (r.tel) por('tel', r.tel);
+  if (r.interesse) por('interesse', r.interesse);
+}
+let esperaDitado = null;
+document.addEventListener('input', e=>{
+  if (e.target.id!=='ditado-tudo' || estado.janela?.tipo!=='rapido') return;
+  estado.janela.d.ditado = e.target.value;
+  clearTimeout(esperaDitado); esperaDitado = setTimeout(()=>aplicarDitado(e.target.value), 500);
+});
 function formRapido(D){
-  const mic = (campo,rot) => Reconhecedor ? `<button type="button" class="mic-campo" data-voz="${campo}" aria-label="Falar ${rot}">${ICO.mic}</button>` : '';
+  const ditado = usarDitado();
+  const mic = (campo,rot) => Reconhecedor && !ditado ? `<button type="button" class="mic-campo" data-voz="${campo}" aria-label="Falar ${rot}">${ICO.mic}</button>` : '';
   return `<h2 style="margin:0">Cadastro rápido</h2>
     <p style="color:var(--muted);margin:4px 0 14px">Fica como pré-cadastro, com uma tarefa para completar depois.</p>
-    ${Reconhecedor ? `<button type="button" class="voz-tudo" data-voz="tudo">${ICO.mic}<span><b id="voz-tudo-txt">Falar tudo de uma vez</b><small>Ex.: "João Silva, 11 98765 4321, quer casa de 3 quartos até 500 mil"</small></span></button>
+    ${ditado ? `<label class="ditado-tudo"><span class="ditado-tit">${ICO.mic}<span><b>Fale tudo de uma vez</b><small>Toque na caixa, depois no microfone do teclado, e diga: "João Silva, 11 98765 4321, quer casa de 3 quartos até 500 mil"</small></span></span>
+      <textarea id="ditado-tudo" rows="3" placeholder="Toque aqui e use o microfone do teclado">${esc(D.ditado||'')}</textarea></label>`
+    : Reconhecedor ? `<button type="button" class="voz-tudo" data-voz="tudo">${ICO.mic}<span><b id="voz-tudo-txt">Falar tudo de uma vez</b><small>Ex.: "João Silva, 11 98765 4321, quer casa de 3 quartos até 500 mil"</small></span></button>
       <div class="fala-ao-vivo" id="fala-ao-vivo" aria-live="polite" hidden></div>`
-      : `<p class="dica-ni" style="margin-top:0">Para falar em vez de digitar, use o microfone do teclado do celular.</p>`}
+      : ''}
     <div class="campos-rapido">
       <label>Nome *<span class="com-mic"><input type="text" data-ni-txt="nome" placeholder="Nome do cliente" value="${esc(D.nome)}" autocomplete="off">${mic('nome','o nome')}</span></label>
       <label>Telefone / WhatsApp *<span class="com-mic"><input type="tel" inputmode="tel" data-ni-txt="tel" placeholder="(11) 90000-0000" value="${esc(D.tel)}" autocomplete="off">${mic('tel','o telefone')}</span></label>
@@ -2260,6 +2286,7 @@ function render(){
   const primeiro = document.querySelector('.janela.form:not(.janela-filtros) input:not([type=radio]), .janela.form:not(.janela-filtros) select');
   if (primeiro && !estado.janela?.focado){ primeiro.focus(); estado.janela.focado = true; }
   if (estado.janela?.tipo==='venda-imovel') atualizarVenda();
+  if (estado.janela?.tipo==='rapido' && !estado.janela.focouDitado){ estado.janela.focouDitado = true; $('#ditado-tudo')?.focus(); }
 }
 
 /* janela "Registrar venda" do imóvel */
