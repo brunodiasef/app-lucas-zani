@@ -74,6 +74,9 @@ button{font:inherit;cursor:pointer}
 .g6>:nth-child(7):last-child{grid-column:1 / -1}
 .kpi-ini .rot{font-size:14px;font-weight:600;color:var(--ink)}
 .kpi-ini .val{margin-top:8px}
+.lista-atras{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.lista-atras li{position:relative;padding-left:14px;font-size:14px;color:var(--ink);line-height:1.35}
+.lista-atras li::before{content:"";position:absolute;left:0;top:.45em;width:7px;height:7px;border-radius:50%;background:var(--vermelho)}
 .cartao{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
 .cartao h3{margin:0 0 12px;font-size:15px}
 .kpi .rot{color:var(--muted);font-size:12px;font-weight:500}
@@ -969,15 +972,16 @@ const TELAS = {
   inicio(){
     const receber = estado.vendas.reduce((s,v)=>s+comAReceber(v),0);
     const C = estado.clientes, pre = C.filter(c=>c.pre).length, unid = estado.lancamentos.flatMap(l=>l.unidades);
+    const atras = estado.tarefas.filter(t=>situacao(t)==='atrasada').sort((a,b)=>a.quando-b.quando);
     return cab(saudacao()+', Lucas','Resumo do dia da imobiliária.') + `
     <div class="grade g6">
       ${cardIni('negociacao', estado.negocios.length)}
       ${cardIni('financeiro', real(receber), 'data-ir-sub="financeiro:receber" data-ir-mes="todos"')}
-      ${cardIni('tarefas', atrasadas())}
+      ${cardIni('lancamentos', unid.filter(u=>u.st==='disp').length)}
       ${cardIni('imoveis', estado.imoveis.filter(i=>i.status==='Disponível').length, 'data-ir-limpa="1"')}
       ${cardIni('clientes', C.length)}
       ${cardIni('cadastro', estado.corretores.length+C.length+estado.imoveis.length)}
-      ${cardIni('lancamentos', unid.filter(u=>u.st==='disp').length)}
+      ${cardIni('tarefas', atras.length, '', atras.length ? `<ul class="lista-atras">${atras.map(t=>`<li>${esc(t.titulo)}</li>`).join('')}</ul>` : '')}
     </div>
 `;
   },
@@ -2085,7 +2089,7 @@ function salvarCorretor(D){
   return '';
 }
 
-const cardIni = (id, val, extra='') => `<button class="cartao kpi kpi-link kpi-ini" data-ir="${id}" ${extra}><div class="rot">${MENU.find(m=>m.id===id).nome}</div><div class="val">${val}</div></button>`;
+const cardIni = (id, val, extra='', mais='') => `<button class="cartao kpi kpi-link kpi-ini" data-ir="${id}" ${extra}><div class="rot">${MENU.find(m=>m.id===id).nome}</div><div class="val">${val}</div>${mais}</button>`;
 function kpi(rot,val,det,cor,alvo){ const miolo = `<div class="faixa" style="background:${cor}"></div><div class="rot">${rot}</div><div class="val">${val}</div><div class="det">${det}</div>`;
   return alvo ? `<button class="cartao kpi kpi-link" ${alvo} aria-label="${rot}: abrir">${miolo}</button>` : `<div class="cartao kpi">${miolo}</div>`; }
 function subabas(tela,itens,atual){return `<div class="subabas">${itens.map(([id,n])=>`<button class="subaba ${id===atual?'ativa':''}" data-sub="${tela}:${id}">${n}</button>`).join('')}</div>`}
