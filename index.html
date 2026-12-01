@@ -74,12 +74,8 @@ button{font:inherit;cursor:pointer}
 .kpi-link:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
 .kpi-link:active{transform:scale(.98)}
 .kpi-link:focus-visible,.linha-funil:focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
-.cartao.kpi-link{padding-right:28px}
-.kpi-link .faixa{margin-right:-14px}
-.kpi-seta{position:absolute;bottom:12px;right:12px;font-size:20px;line-height:1;color:var(--muted)}
 .linha-funil{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0;padding:7px 6px;border:0;border-radius:8px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .linha-funil:hover{background:#f4f5f7}
-.linha-funil .kpi-seta{position:static;font-size:18px}
 .faixa{height:4px;border-radius:4px;margin-bottom:14px}
 
 /* fluxo (setas do organograma) */
@@ -949,7 +945,7 @@ const TELAS = {
           return `<button class="linha-funil" data-ir="negociacao" data-ir-etapa="${e.id}" aria-label="${e.nome}: ${n} negociações">
             <span style="width:150px;font-size:13px">${e.nome}</span>
             <div style="flex:1;height:10px;background:#eceef2;border-radius:6px"><div style="width:${n/estado.negocios.length*100}%;height:100%;background:var(--amarelo);border-radius:6px"></div></div>
-            <b style="width:20px;text-align:right">${n}</b><span class="kpi-seta" aria-hidden="true">›</span></button>`}).join('')}
+            <b style="width:20px;text-align:right">${n}</b></button>`}).join('')}
         <button class="btn sec peq" data-ir="negociacao" style="margin-top:8px">Abrir negociação →</button>
       </div>
       <div class="cartao"><h3>Próximas tarefas</h3>
@@ -1909,7 +1905,7 @@ function salvarCorretor(D){
 }
 
 function kpi(rot,val,det,cor,alvo){ const miolo = `<div class="faixa" style="background:${cor}"></div><div class="rot">${rot}</div><div class="val">${val}</div><div class="det">${det}</div>`;
-  return alvo ? `<button class="cartao kpi kpi-link" ${alvo} aria-label="${rot}: abrir">${miolo}<span class="kpi-seta" aria-hidden="true">›</span></button>` : `<div class="cartao kpi">${miolo}</div>`; }
+  return alvo ? `<button class="cartao kpi kpi-link" ${alvo} aria-label="${rot}: abrir">${miolo}</button>` : `<div class="cartao kpi">${miolo}</div>`; }
 function subabas(tela,itens,atual){return `<div class="subabas">${itens.map(([id,n])=>`<button class="subaba ${id===atual?'ativa':''}" data-sub="${tela}:${id}">${n}</button>`).join('')}</div>`}
 function tab(cols,linhas){return `<table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map(l=>`<tr>${l.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 function linhaTarefa(t){
