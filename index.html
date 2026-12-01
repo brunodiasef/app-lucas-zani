@@ -337,6 +337,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .nota-pre{margin-top:12px;background:#fff8ef;border:1px solid #f3dfb0;border-radius:10px;padding:10px 12px;font-size:14px}
 .nota-pre b{display:block;font-size:12px;color:#7a4b00;margin-bottom:3px}
 .tarefa .btn.peq{margin-left:auto;flex:none}
+.sel-cad{display:flex;flex-direction:column;gap:6px;max-width:520px}
+.sel-cad span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.painel-cad{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:520px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fafbfc}
+.painel-cad-txt{min-width:0}.painel-cad-txt b{display:block}.painel-cad-txt small{color:var(--muted)}
 .sels-cli{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .sels-cli label,.sel-unid{display:flex;flex-direction:column;gap:5px;min-width:0}
 .sels-cli span,.sel-unid span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -1060,8 +1064,7 @@ const TELAS = {
       const lista = mesesFin().map(k=>({k,...resumoMes(k)}));
       const t = f => lista.reduce((s,r)=>s+r[f],0);
       const hoje = chaveMes(agora);
-      corpo = `<p style="color:var(--muted);margin:0 0 12px">Comissão de cada mês: das vendas fechadas no mês e das parcelas que vencem no mês. Toque em um mês para ver os detalhes.</p>
-      <table class="mensal"><thead><tr><th>Mês</th><th>Vendas fechadas</th><th class="num">Comissão das vendas</th><th class="num">Comissão prevista</th><th class="num">Recebida</th><th class="num">A receber</th><th></th></tr></thead><tbody>
+      corpo = `<table class="mensal"><thead><tr><th>Mês</th><th>Vendas fechadas</th><th class="num">Comissão das vendas</th><th class="num">Comissão prevista</th><th class="num">Recebida</th><th class="num">A receber</th><th></th></tr></thead><tbody>
       ${lista.map(r=>`<tr class="${r.k===mes?'mes-sel':''}"><td><b>${nomeMes(r.k)}</b>${r.k===hoje?' <span class="status s-recebido">Mês atual</span>':''}</td>
         <td>${r.vendas.length || '—'}</td><td class="num">${real2(r.comVendas)}</td><td class="num">${real2(r.prevista)}</td>
         <td class="num"><b style="color:var(--verde)">${real2(r.recebida)}</b></td>
@@ -1135,23 +1138,34 @@ const TELAS = {
   },
 
   cadastro(){
-    const sub = estado.sub.cadastro || 'clientes';
-    let tabela;
-    if (sub==='clientes') tabela = tab(['Nome','Telefone','Perfil','Carteira do corretor','Procura',''], estado.clientes.map(c=>[`<button class="link-cli" data-ficha="${esc(c.nome)}">${c.nome}</button>`,c.tel,c.perfil,
-      c.captador ? `<span class="tag">${nomeCor(c.captador)}</span>` : '<small style="color:var(--muted)">Ainda não captado</small>',
-      c.busca ? `<small>${textoBusca(c.busca)}</small><br><button class="btn sec peq" data-para-cliente="${c.nome}" style="margin-top:6px">Imóveis para este cliente</button>` : '<small style="color:var(--muted)">—</small>',
-      `<div class="acoes-cli">${zap(c.nome,c.tel)}<button class="btn sec peq btn-msg" data-mensagens="${c.nome}">Mensagens</button></div>`]));
-    if (sub==='corretor') tabela = `<p style="color:var(--muted);margin:0 0 12px">O cliente entra na carteira do corretor que o captou na visita. Se outro corretor fizer a venda, quem captou recebe ${TAXA_CAPTACAO*100}% da comissão.</p>` +
-      tab(['Nome','CRECI','Função','Carteira de clientes','Em atendimento',''], estado.corretores.map(c=>{
-        const cart = carteira(c.id), atend = estado.negocios.filter(n=>n.corretor===c.id).length;
-        return [`<b>${c.nome}</b>${c.email?`<br><small style="color:var(--muted)">${c.email}</small>`:''}`, c.creci || '—', c.funcao,
-          cart.length ? `<b>${cart.length}</b> <small style="color:var(--muted)">${cart.map(x=>x.nome).join(', ')}</small>` : '<small style="color:var(--muted)">Nenhum cliente</small>',
-          atend, `<div class="acoes-cli">${zap(c.nome,c.tel)}<button class="btn sec peq" data-editar-cor="${c.id}">Editar</button></div>`];
-      }));
-    if (sub==='imoveis')  tabela = tab(['Imóvel','Tipo','Área','Valor','Status'], estado.imoveis.map(i=>[i.nome,i.tipo,i.area+' m²',real(i.valor),i.status]));
+    const sub = estado.sub.cadastro || 'clientes', S = estado.selCad || (estado.selCad = {});
+    const porNome = (a,b) => a.nome.localeCompare(b.nome,'pt-BR');
+    const seletor = (rot, ops, atual) => `<label class="sel-cad"><span>${rot}</span>
+      <select class="sel-f" data-sel-cad="${sub}" aria-label="${rot}"><option value="">Escolha (${ops.length})</option>
+        ${ops.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(atual)?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+    const painel = (titulo, linha, botoes) => `<div class="painel-cad"><div class="painel-cad-txt"><b>${titulo}</b><small>${linha}</small></div><div class="acoes-cli">${botoes}</div></div>`;
+    let corpo;
+    if (sub==='clientes'){
+      const c = clientePorNome(S.clientes);
+      corpo = seletor('Cliente', [...estado.clientes].sort(porNome).map(c=>[c.nome, c.nome]), c ? c.nome : '') +
+        (c ? painel(c.nome, [c.tel, perfilGrupo(c.perfil), c.pre ? 'Pré-cadastro' : ''].filter(Boolean).join(' · '),
+          `<button class="btn peq" data-editar-cli="${esc(c.nome)}">Editar</button><button class="btn sec peq" data-ficha="${esc(c.nome)}">Ver ficha</button>${zap(c.nome,c.tel)}`) : '');
+    }
+    if (sub==='corretor'){
+      const c = estado.corretores.find(x=>x.id===Number(S.corretor));
+      corpo = seletor('Corretor', [...estado.corretores].sort(porNome).map(c=>[c.id, c.nome]), c ? c.id : '') +
+        (c ? painel(c.nome, [c.funcao, c.creci, c.tel].filter(Boolean).join(' · '),
+          `<button class="btn peq" data-editar-cor="${c.id}">Editar</button>${zap(c.nome,c.tel)}`) : '');
+    }
+    if (sub==='imoveis'){
+      const ix = S.imoveis==null || S.imoveis==='' ? -1 : Number(S.imoveis), i = estado.imoveis[ix];
+      corpo = seletor('Imóvel', estado.imoveis.map((i,k)=>[k, i.nome]).sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')), i ? ix : '') +
+        (i ? painel(i.nome, [categoriaImovel(i), i.area+' m²', real(i.valor), i.status].join(' · '),
+          `<button class="btn peq" data-editar-imo="${ix}">Editar</button>`) : '');
+    }
     const rot = {clientes:'cliente',corretor:'corretor',imoveis:'imóvel'}[sub];
     return cab('Cadastro','Clientes, corretores e imóveis.', `<button class="btn" data-acao="cadastrar">+ Cadastrar ${rot}</button>`) +
-    `<div class="cartao">${subabas('cadastro',[['clientes','Clientes'],['corretor','Corretor'],['imoveis','Imóveis']],sub)}${tabela}</div>`;
+    `<div class="cartao">${subabas('cadastro',[['clientes','Clientes'],['corretor','Corretor'],['imoveis','Imóveis']],sub)}${corpo}</div>`;
   },
 
   imoveis(){
@@ -1381,7 +1395,7 @@ function janelaForm(){
         <label>Parcelas (0 = à vista)<input type="number" min="0" max="420" id="f-parc" value="12"></label>
       </div>${erro}${botoesJanela('Fechar negócio')}`;
   } else if (j.tipo==='novo-imovel'){
-    corpo = formNovoImovel(j.d) + erro + botoesJanela('Cadastrar imóvel');
+    corpo = formNovoImovel(j.d) + erro + botoesJanela(j.d.editIdx!=null ? 'Salvar alterações' : 'Cadastrar imóvel');
   } else if (j.tipo==='corretor'){
     corpo = formCorretor(j.d) + erro + botoesJanela(j.d.id ? 'Salvar alterações' : 'Cadastrar corretor');
   } else if (j.tipo==='cliente'){
@@ -1521,6 +1535,7 @@ function confirmarJanela(){
     const e = salvarCorretor(j.d); if (e) return e;
     avisar(j.d.id ? `${j.d.nome.trim()}: dados atualizados.` : `${j.d.nome.trim()} entrou na equipe.`);
     estado.menu = 'cadastro'; estado.sub.cadastro = 'corretor';
+    const crSalvo = estado.corretores.find(c=>c.nome===j.d.nome.trim().replace(/\s+/g,' ')); if (crSalvo) (estado.selCad ||= {}).corretor = crSalvo.id;
   } else if (j.tipo==='rapido'){
     const e = salvarRapido(j.d); if (e) return e;
     avisar(`Pré-cadastro de ${j.d.nome} salvo. A tarefa para completar o cadastro está em Tarefas.`);
@@ -1552,6 +1567,15 @@ function confirmarJanela(){
       descricao: D.descricao.trim(), ambientes: [linhaQuartos, ...D.ambientes].filter(Boolean), diferenciais: [...D.difs],
       foto: D.fotos[0] || null, fotosEnviadas: D.fotos.length ? [...D.fotos] : null, videos: [...D.videos], galeria: [],
     };
+    if (D.editIdx!=null){
+      const i = estado.imoveis[D.editIdx], antigo = i.nome;
+      if (!D.fotos.length && !D.tinhaEnviadas){ novo.foto = i.foto; novo.fotosEnviadas = null; novo.galeria = i.galeria || []; } // mantém as imagens ilustrativas
+      else novo.galeria = [];
+      Object.assign(i, novo, { cadastro: i.cadastro || novo.cadastro });
+      if (antigo!==i.nome){ estado.negocios.forEach(n=>{ if (n.imovel===antigo) n.imovel = i.nome; }); estado.vendas.forEach(v=>{ if (v.imovel===antigo) v.imovel = i.nome; }); }
+      avisar(`${i.nome}: dados atualizados.`);
+      return '';
+    }
     estado.imoveis.push(novo);
     const F = FILTRO_VAZIO(); if (novo.status!=='Disponível') F.status = []; estado.filtroImo = F;
     estado.menu = 'imoveis'; estado.aba = 'zani'; estado.imovelAberto = estado.imoveis.length-1; estado.fotoUnid = 0;
@@ -1799,6 +1823,19 @@ const DIFS_OP = ['Aceita financiamento','Aceita permuta','Documentação em dia'
   'Playground','Aquecimento solar','Energia solar','Ar-condicionado','Armários planejados','Mobiliado','Vista panorâmica','Perto do comércio'];
 const novoRascunho = () => ({ tipo:'', status:'Disponível', captador:1, titulo:'', valor:'', area:'', condominio:'', andar:'', terreno:'', frente:'', fundo:'',
   endereco:'', bairro:'', bairroOutro:'', quartos:null, suites:null, banheiros:null, vagas:null, ambientes:[], difs:[], descricao:'', fotos:[], videos:[] });
+function rascunhoDeImovel(i, ix){
+  const D = novoRascunho(), br = v => v!=null && v!=='' ? Number(v).toLocaleString('pt-BR') : '';
+  const bairro = bairroDe(i), partes = (i.endereco||'').split('—'); partes.pop();
+  const endereco = partes.join('—').trim();
+  const bairros = [...new Set(estado.imoveis.map(bairroDe).filter(Boolean))];
+  Object.assign(D, { editIdx: ix, tipo: categoriaImovel(i), status: i.status, captador: i.captador || 1, titulo: i.nome,
+    valor: br(i.valor), area: br(i.area), condominio: br(i.condominio), andar: i.andar || '', terreno: br(i.terreno), frente: br(i.frente), fundo: br(i.fundo),
+    endereco: endereco==='Endereço não informado' ? '' : endereco, bairro: bairros.includes(bairro) ? bairro : (bairro ? 'outro' : ''), bairroOutro: bairros.includes(bairro) ? '' : bairro,
+    quartos: i.quartos ?? null, suites: i.suites ?? null, banheiros: i.banheiros ?? null, vagas: i.vagas ?? null,
+    ambientes: (i.ambientes||[]).filter(a=>!/^\d+ quartos?(, sendo .*)?$/.test(a)), difs: [...(i.diferenciais||[])], descricao: i.descricao || '',
+    fotos: [...(i.fotosEnviadas||[])], videos: [...(i.videos||[])], tinhaEnviadas: !!i.fotosEnviadas, fotoExemplo: !i.fotosEnviadas && !!i.foto });
+  return D;
+}
 const esc = t => String(t??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 function formNovoImovel(D){
   const ch = (campo,val,txt) => `<button type="button" class="chip-f ${String(D[campo])===String(val)?'ativo':''}" data-ni="${campo}|${val}">${txt}</button>`;
@@ -1810,7 +1847,7 @@ function formNovoImovel(D){
   const terreno = D.tipo==='Terreno', comercial = D.tipo==='Comercial', apto = ['Apartamento','Cobertura','Comercial'].includes(D.tipo);
   const bairros = [...new Set(estado.imoveis.map(bairroDe).filter(Boolean))].sort();
   const extrasAmb = D.ambientes.filter(a=>!AMBIENTES_OP.includes(a)), extrasDif = D.difs.filter(a=>!DIFS_OP.includes(a));
-  return `<h2 style="margin:0">Cadastrar imóvel</h2>
+  return `<h2 style="margin:0">${D.editIdx!=null ? 'Editar imóvel' : 'Cadastrar imóvel'}</h2>
     <p style="color:var(--muted);margin:4px 0 0">Toque nas opções para escolher. Os campos com * são obrigatórios.</p>
 
     <div class="secao-ni">Fotos e vídeos</div>
@@ -1821,7 +1858,7 @@ function formNovoImovel(D){
     ${D.fotos.length ? `<div class="thumbs">${D.fotos.map((u,k)=>`<div class="thumb ${k===0?'capa':''}"><img src="${arq(u)}" alt="Foto ${k+1}">
         ${k===0 ? '<span class="selo">Principal</span>' : `<button type="button" class="tornar-capa" data-ni-capa="${k}">Tornar principal</button>`}
         <button type="button" class="tira" data-ni-tira="fotos|${k}" aria-label="Remover foto ${k+1}">${ICO.x}</button></div>`).join('')}</div>`
-      : '<p class="dica-ni">Nenhuma foto ainda. A primeira foto vira a capa do imóvel.</p>'}
+      : D.fotoExemplo ? '<p class="dica-ni">O imóvel está com imagens ilustrativas. As fotos que você enviar vão substituí-las.</p>' : '<p class="dica-ni">Nenhuma foto ainda. A primeira foto vira a capa do imóvel.</p>'}
     ${D.videos.length ? `<div class="thumbs">${D.videos.map((u,k)=>`<div class="thumb"><video src="${arq(u)}" muted preload="metadata"></video><span class="selo">${ICO.video} Vídeo ${k+1}</span>
         <button type="button" class="tira" data-ni-tira="videos|${k}" aria-label="Remover vídeo ${k+1}">${ICO.x}</button></div>`).join('')}</div>` : ''}
 
@@ -1981,6 +2018,7 @@ function salvarCliente(D){
     estado.vendas.forEach(x=>{ if (x.cliente===D.original) x.cliente = nome; });
     estado.imoveis.forEach(x=>{ if (x.cliente===D.original) x.cliente = nome; });
     estado.interesse.forEach(x=>{ if (x.cliente===D.original) x.cliente = nome; });
+    if (estado.selCad?.clientes===D.original) estado.selCad.clientes = nome;
     estado.tarefas.forEach(t=>{ if (t.preCli===D.original){ t.preCli = nome; t.titulo = `Completar cadastro de ${nome}`; } });
   }
   if (c.pre){ c.pre = false; estado.tarefas.forEach(t=>{ if (t.preCli===nome) t.feita = true; }); }
@@ -2392,6 +2430,7 @@ document.addEventListener('click', e=>{
     estado.janela = { tipo:'cliente', d: rascunhoCliente(null), focado:true };
   }
   else if (d.acao==='cadastrar' && estado.sub.cadastro==='corretor'){ estado.janela = { tipo:'corretor', d: rascunhoCorretor(null), focado:true }; }
+  else if (d.editarImo!==undefined){ estado.janela = { tipo:'novo-imovel', d: rascunhoDeImovel(estado.imoveis[Number(d.editarImo)], Number(d.editarImo)), focado:true }; }
   else if (d.editarCor){ estado.janela = { tipo:'corretor', d: rascunhoCorretor(corretor(Number(d.editarCor))), focado:true }; }
   else if (d.ficha){ estado.janela ={ tipo:'ficha-cliente', cli:d.ficha, focado:true }; }
   else if (d.editarCli){ estado.janela = { tipo:'cliente', d: rascunhoCliente(clientePorNome(d.editarCli)), focado:true, animou:true }; }
@@ -2427,6 +2466,7 @@ document.addEventListener('keydown', e=>{ if (e.key==='Escape' && (estado.unidad
 document.addEventListener('change', e=>{
   if (e.target.dataset.ordemImo!==undefined){ filtroImo().ordem = e.target.value; render(); return; }
   if (e.target.dataset.selUnidade!==undefined){ if (e.target.value==='') return; estado.unidade = [Number(e.target.dataset.selUnidade), Number(e.target.value)]; estado.fotoUnid = 0; render(); return; }
+  if (e.target.dataset.selCad){ (estado.selCad ||= {})[e.target.dataset.selCad] = e.target.value; render(); return; }
   if (e.target.dataset.fcliSel){ filtroCli()[e.target.dataset.fcliSel] = e.target.value; const l = $('#lista-clientes'); if (l) l.innerHTML = listaClientesHTML(); return; }
   if (e.target.dataset.fSel){ const F = filtroImo(), k = e.target.dataset.fSel; F[k] = k==='captador' ? Number(e.target.value) : e.target.value; F.paraCliente = null; render(); return; }
   if (e.target.dataset.fNum){ render(); return; } // valores já guardados ao digitar; redesenha para atualizar as etiquetas
