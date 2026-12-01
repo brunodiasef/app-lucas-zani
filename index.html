@@ -1328,7 +1328,7 @@ function salvarRapido(D){
   const interesse = D.interesse.trim(), hoje = isoData(new Date());
   estado.clientes.push({ nome, tel: formatarTel(dig), email:'', nascimento:'', perfil:'Comprador', origem:'', captador:null, cadastro:hoje,
     notas: interesse ? [{ data:hoje, texto:'Interesse: '+interesse }] : [], interesse, pre:true });
-  estado.tarefas.push({ id:Date.now(), titulo:`Completar cadastro de ${nome}`, quando:new Date(Date.now()+2*3600e3), feita:false, preCli:nome });
+  estado.tarefas.push({ id:Date.now(), titulo:`Completar cadastro de ${nome}`, quando:new Date(Date.now()-1000), feita:false, preCli:nome });
   D.nome = nome;
   return '';
 }
