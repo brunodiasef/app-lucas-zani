@@ -1268,11 +1268,13 @@ function interpretarFala(texto){
   r.interesse = maiuscula1(depois.replace(/^[\s,.:;-]*(e\s+)?(o\s+)?(interesse(\s+dele|\s+dela)?(\s+é|\s+em)?|interessad[oa] em)?[\s,.:;-]*/i,'').trim());
   return r;
 }
-let ouvindo = null;
+let ouvindo = null, reconhecedorUnico = null;
+// um único reconhecedor para a sessão inteira: assim o navegador não precisa pedir o microfone a cada toque
+const obterReconhecedor = () => reconhecedorUnico || (reconhecedorUnico = Object.assign(new Reconhecedor(), { lang:'pt-BR', interimResults:true, continuous:false, maxAlternatives:1 }));
 function ouvir(alvo, botao){
   if (!Reconhecedor){ avisar('Este navegador não reconhece voz. Use o microfone do teclado do celular.'); return; }
   if (ouvindo){ ouvindo.stop(); return; } // tocar de novo termina de ouvir
-  const r = new Reconhecedor(); r.lang = 'pt-BR'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  const r = obterReconhecedor();
   let final = ''; const caixa = $('#fala-ao-vivo'), rotulo = $('#voz-tudo-txt');
   r.onresult = e => { let parcial = '';
     for (let i=e.resultIndex; i<e.results.length; i++){ const x = e.results[i]; if (x.isFinal) final += x[0].transcript+' '; else parcial += x[0].transcript; }
