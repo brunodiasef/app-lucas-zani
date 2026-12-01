@@ -52,7 +52,7 @@ button{font:inherit;cursor:pointer}
 .item .cont.alerta{background:var(--vermelho)}
 
 /* ===== Conteúdo ===== */
-.conteudo{overflow-y:auto;padding:28px 32px}
+.conteudo{overflow-y:auto;padding:28px 32px 100px}
 .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
 .cab h1{margin:0;font-size:24px}
 .cab p{margin:4px 0 0;color:var(--muted)}
@@ -308,6 +308,35 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   .de-ate input,.sel-f{font-size:16px;padding:10px}
 }
 .acoes-cli{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fab-rapido{position:fixed;right:max(24px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:47;display:flex;align-items:center;gap:8px;
+  padding:13px 20px 13px 16px;border:0;border-radius:30px;background:var(--laranja);color:#1b1d22;font:inherit;font-weight:700;font-size:15px;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
+.fab-rapido:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.26)}
+.fab-rapido:active{transform:scale(.97)}
+.fab-rapido svg{width:20px;height:20px}
+.fab-rapido[hidden]{display:none}
+@media (max-width:760px){.fab-rapido{right:max(16px,env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));padding:12px 18px 12px 14px;font-size:14px}}
+.voz-tudo{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:2px dashed #f0c48d;border-radius:12px;background:#fff8ef;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.voz-tudo svg{width:26px;height:26px;flex:none;padding:10px;box-sizing:content-box;border-radius:50%;background:var(--laranja);color:#1b1d22}
+.voz-tudo b{display:block;font-size:15px}.voz-tudo small{display:block;color:var(--muted);margin-top:3px;font-size:12.5px}
+.voz-tudo.ouvindo{border-style:solid;border-color:var(--vermelho);background:#fdecec}
+.voz-tudo.ouvindo svg{background:var(--vermelho);color:#fff;animation:pulsa 1.1s ease-in-out infinite}
+@keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}50%{box-shadow:0 0 0 9px rgba(229,72,77,0)}}
+@media (prefers-reduced-motion:reduce){.voz-tudo.ouvindo svg,.mic-campo.ouvindo{animation:none}}
+.fala-ao-vivo{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f4f5f7;font-size:14px;color:var(--ink);font-style:italic}
+.campos-rapido{display:grid;gap:14px;margin-top:16px}
+.campos-rapido label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.com-mic{display:flex;gap:8px;align-items:flex-start}
+.com-mic input,.com-mic textarea{flex:1;min-width:0;font:inherit;font-weight:400;color:var(--ink);padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;resize:vertical}
+.mic-campo{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.mic-campo svg{width:20px;height:20px}
+.mic-campo.ouvindo{background:var(--vermelho);border-color:var(--vermelho);color:#fff;animation:pulsa 1.1s ease-in-out infinite}
+@media (max-width:760px){.com-mic input,.com-mic textarea{font-size:16px}}
+.s-pre{background:#fff1e0;color:#9a5300;margin-left:4px}
+.aviso-pre{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff8ef;border:1px solid #f3dfb0;border-radius:10px;padding:10px 12px;margin:12px 0 4px;font-size:13.5px;color:#7a4b00}
+.nota-pre{margin-top:12px;background:#fff8ef;border:1px solid #f3dfb0;border-radius:10px;padding:10px 12px;font-size:14px}
+.nota-pre b{display:block;font-size:12px;color:#7a4b00;margin-bottom:3px}
+.tarefa .btn.peq{margin-left:auto;flex:none}
 .sels-cli{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .sels-cli label,.sel-unid{display:flex;flex-direction:column;gap:5px;min-width:0}
 .sels-cli span,.sel-unid span{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -424,7 +453,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   .topo .direita{display:none}
 
   /* conteúdo com espaço para a barra de baixo */
-  .conteudo{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(92px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .conteudo{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(150px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
   .app.sem-nav .conteudo{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
   .cab{margin-bottom:16px;gap:12px}
   .cab h1{font-size:22px}
@@ -617,6 +646,8 @@ const ICO = {
   pasta: icl('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
   filtro: icl('<path d="M4 6h16M7 12h10M10 18h4"/>'),
   video: icl('<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>'),
+  mic: icl('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+  novoCli: icl('<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 12.5-4.3M19 14v6M16 17h6"/>'),
   foto: icl('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/>'),
 };
 
@@ -1182,6 +1213,112 @@ function avisar(msg){
   document.body.appendChild(t); setTimeout(()=>t.remove(), 4500);
 }
 
+/* ===================== CADASTRO RÁPIDO (digitado ou por voz) ===================== */
+// Salva o cliente como pré-cadastro e cria a tarefa "Completar cadastro de Fulano".
+const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+const PEQ_NOME = ['de','da','do','das','dos','e'];
+const nomeProprio = t => t.toLowerCase().replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map((p,i)=> i && PEQ_NOME.includes(p) ? p : p.charAt(0).toUpperCase()+p.slice(1)).join(' ');
+function formatarTel(t){
+  let d = String(t).replace(/\D/g,''); if (d.length>11 && d.startsWith('55')) d = d.slice(2);
+  if (d.length===11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+  if (d.length===10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+  return d;
+}
+const NUM_FALADO = {zero:0,um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,meia:6,sete:7,oito:8,nove:9};
+const DEZENAS = {vinte:2,trinta:3,quarenta:4,cinquenta:5,sessenta:6,setenta:7,oitenta:8,noventa:9};
+const DEZ_A_19 = {dezenove:19,dezoito:18,dezessete:17,dezesseis:16,quinze:15,quatorze:14,catorze:14,treze:13,doze:12,onze:11,dez:10};
+const UNID = '(zero|uma|um|dois|duas|três|tres|quatro|cinco|seis|meia|sete|oito|nove)';
+const digitosFalados = t => t.toLowerCase()
+  .replace(new RegExp('(vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa)(\\s+e\\s+'+UNID+')?','g'), (m,d,x,u)=> String(DEZENAS[d]) + (u ? NUM_FALADO[u] : '0'))
+  .replace(/(dezenove|dezoito|dezessete|dezesseis|quinze|quatorze|catorze|treze|doze|onze|dez)/g, m=>DEZ_A_19[m])
+  .replace(new RegExp(UNID,'g'), m=>NUM_FALADO[m]);
+const maiuscula1 = t => t ? t.charAt(0).toUpperCase()+t.slice(1) : t;
+// "João Silva, 11 98765 4321, quer casa de 3 quartos até 500 mil" -> nome, telefone e interesse
+function interpretarFala(texto){
+  const r = { nome:'', tel:'', interesse:'' }, s = texto.replace(/\s+/g,' ').trim();
+  const num = (s.match(/\+?\d[\d\s().-]{6,}\d/g)||[]).find(x=>{ const n = x.replace(/\D/g,'').length; return n>=8 && n<=13; });
+  let antes = s, depois = '';
+  if (num){ const i = s.indexOf(num); antes = s.slice(0,i); depois = s.slice(i+num.length); r.tel = formatarTel(num); }
+  else { const k = s.search(/(procura|procurando|quer |queria|interess|busca|buscando|precisa)/i); if (k>0){ antes = s.slice(0,k); depois = s.slice(k); } }
+  antes = antes.replace(/(telefone|celular|whatsapp|\bzap\b|número|numero|\bfone\b|contato)[\s\S]*$/i,'')
+    .replace(/^\s*(cadastro( rápido)?|cadastrar|novo cliente|cliente)\s*[,:.-]?\s*/i,'')
+    .replace(/^\s*(o\s+)?nome(\s+d[oae]\s+cliente|\s+dele|\s+dela)?(\s+é)?\s*[,:.-]?\s*/i,'')
+    .replace(/[,.:;]+/g,' ');
+  r.nome = nomeProprio(antes);
+  r.interesse = maiuscula1(depois.replace(/^[\s,.:;-]*(e\s+)?(o\s+)?(interesse(\s+dele|\s+dela)?(\s+é|\s+em)?|interessad[oa] em)?[\s,.:;-]*/i,'').trim());
+  return r;
+}
+let ouvindo = null;
+function ouvir(alvo, botao){
+  if (!Reconhecedor){ avisar('Este navegador não reconhece voz. Use o microfone do teclado do celular.'); return; }
+  if (ouvindo){ ouvindo.stop(); return; } // tocar de novo termina de ouvir
+  const r = new Reconhecedor(); r.lang = 'pt-BR'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  let final = ''; const caixa = $('#fala-ao-vivo'), rotulo = $('#voz-tudo-txt');
+  r.onresult = e => { let parcial = '';
+    for (let i=e.resultIndex; i<e.results.length; i++){ const x = e.results[i]; if (x.isFinal) final += x[0].transcript+' '; else parcial += x[0].transcript; }
+    if (caixa){ caixa.hidden = false; caixa.textContent = (final+parcial).trim() || 'Ouvindo...'; } };
+  r.onerror = e => {
+    if (e.error==='not-allowed' || e.error==='service-not-allowed') avisar('Libere o microfone para este app nas configurações do navegador.');
+    else if (e.error==='no-speech') avisar('Não ouvi nada. Toque no microfone e fale de novo.');
+    else if (e.error==='network') avisar('O reconhecimento de voz precisa de internet.');
+  };
+  r.onend = () => { ouvindo = null;
+    document.querySelectorAll('[data-voz]').forEach(b=>b.classList.remove('ouvindo'));
+    if (rotulo) rotulo.textContent = 'Falar tudo de uma vez';
+    if (caixa && !final.trim()) caixa.hidden = true;
+    aplicarFala(alvo, final.trim()); };
+  ouvindo = r; botao.classList.add('ouvindo');
+  if (alvo==='tudo' && rotulo) rotulo.textContent = 'Ouvindo... fale agora';
+  if (caixa){ caixa.hidden = false; caixa.textContent = 'Ouvindo...'; }
+  try { r.start(); } catch(e){ ouvindo = null; botao.classList.remove('ouvindo'); }
+}
+function aplicarFala(alvo, texto){
+  const j = estado.janela; if (!texto || !j || j.tipo!=='rapido') return;
+  const D = j.d, por = (campo,val) => { D[campo] = val; const el = document.querySelector(`[data-ni-txt="${campo}"]`); if (el) el.value = val; };
+  if (alvo==='tudo'){ const r = interpretarFala(texto);
+    if (r.nome) por('nome', r.nome); if (r.tel) por('tel', r.tel);
+    if (r.interesse) por('interesse', D.interesse.trim() ? D.interesse.trim()+' '+r.interesse : r.interesse);
+    if (!r.nome && !r.tel && !r.interesse) avisar('Não entendi. Tente de novo ou fale um campo de cada vez.');
+  }
+  else if (alvo==='nome') por('nome', nomeProprio(texto.replace(/[,.]/g,' ')));
+  else if (alvo==='tel') por('tel', formatarTel(digitosFalados(texto)));
+  else if (alvo==='interesse') por('interesse', D.interesse.trim() ? D.interesse.trim()+' '+maiuscula1(texto) : maiuscula1(texto));
+}
+function formRapido(D){
+  const mic = (campo,rot) => Reconhecedor ? `<button type="button" class="mic-campo" data-voz="${campo}" aria-label="Falar ${rot}">${ICO.mic}</button>` : '';
+  return `<h2 style="margin:0">Cadastro rápido</h2>
+    <p style="color:var(--muted);margin:4px 0 14px">Fica como pré-cadastro, com uma tarefa para completar depois.</p>
+    ${Reconhecedor ? `<button type="button" class="voz-tudo" data-voz="tudo">${ICO.mic}<span><b id="voz-tudo-txt">Falar tudo de uma vez</b><small>Ex.: "João Silva, 11 98765 4321, quer casa de 3 quartos até 500 mil"</small></span></button>
+      <div class="fala-ao-vivo" id="fala-ao-vivo" aria-live="polite" hidden></div>`
+      : `<p class="dica-ni" style="margin-top:0">Para falar em vez de digitar, use o microfone do teclado do celular.</p>`}
+    <div class="campos-rapido">
+      <label>Nome *<span class="com-mic"><input type="text" data-ni-txt="nome" placeholder="Nome do cliente" value="${esc(D.nome)}" autocomplete="off">${mic('nome','o nome')}</span></label>
+      <label>Telefone / WhatsApp *<span class="com-mic"><input type="tel" inputmode="tel" data-ni-txt="tel" placeholder="(11) 90000-0000" value="${esc(D.tel)}" autocomplete="off">${mic('tel','o telefone')}</span></label>
+      <label>Interesse<span class="com-mic"><textarea rows="3" data-ni-txt="interesse" placeholder="Ex.: casa de 3 quartos no Jardim Europa, até R$ 500 mil">${esc(D.interesse)}</textarea>${mic('interesse','o interesse')}</span></label>
+    </div>`;
+}
+function salvarRapido(D){
+  const nome = nomeProprio(D.nome.replace(/[,.;]/g,' ')), dig = D.tel.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');
+  if (!nome) return 'Preencha o nome do cliente.';
+  if (dig.length<10 || dig.length>11) return 'Preencha o telefone com DDD (10 ou 11 números).';
+  const igual = estado.clientes.find(c=>c.nome.toLowerCase()===nome.toLowerCase());
+  if (igual) return `Já existe um cliente chamado ${igual.nome}.`;
+  const mesmoTel = estado.clientes.find(c=>c.tel.replace(/\D/g,'')===dig);
+  if (mesmoTel) return `Esse telefone já está no cadastro de ${mesmoTel.nome}.`;
+  const interesse = D.interesse.trim(), hoje = isoData(new Date());
+  estado.clientes.push({ nome, tel: formatarTel(dig), email:'', nascimento:'', perfil:'Comprador', origem:'', captador:null, cadastro:hoje,
+    notas: interesse ? [{ data:hoje, texto:'Interesse: '+interesse }] : [], interesse, pre:true });
+  estado.tarefas.push({ id:Date.now(), titulo:`Completar cadastro de ${nome}`, quando:new Date(Date.now()+2*3600e3), feita:false, preCli:nome });
+  D.nome = nome;
+  return '';
+}
+function renderFab(){
+  let f = $('#fab-rapido');
+  if (!f){ f = document.createElement('button'); f.id = 'fab-rapido'; f.className = 'fab-rapido'; f.dataset.acao = 'rapido';
+    f.setAttribute('aria-label','Cadastro rápido de cliente'); f.innerHTML = `${ICO.novoCli}<span>Cadastro rápido</span>`; document.body.appendChild(f); }
+  f.hidden = estado.aba==='sitio' || !!estado.janela || !!estado.unidade || estado.imovelAberto!=null || !!estado.filtrosAbertos || !!estado.mais;
+}
+
 function janelaForm(){
   const j = estado.janela; if (!j) return '';
   const n = estado.negocios.find(x=>x.id===j.neg);
@@ -1248,7 +1385,9 @@ function janelaForm(){
   } else if (j.tipo==='corretor'){
     corpo = formCorretor(j.d) + erro + botoesJanela(j.d.id ? 'Salvar alterações' : 'Cadastrar corretor');
   } else if (j.tipo==='cliente'){
-    corpo = formCliente(j.d) + erro + botoesJanela(j.d.original ? 'Salvar alterações' : 'Cadastrar cliente');
+    corpo = formCliente(j.d) + erro + botoesJanela(j.d.pre ? 'Concluir cadastro' : j.d.original ? 'Salvar alterações' : 'Cadastrar cliente');
+  } else if (j.tipo==='rapido'){
+    corpo = formRapido(j.d) + erro + botoesJanela('Salvar pré-cadastro');
   } else if (j.tipo==='ficha-cliente'){
     corpo = fichaCliente(j.cli);
   } else if (j.tipo==='mensagens'){
@@ -1382,10 +1521,13 @@ function confirmarJanela(){
     const e = salvarCorretor(j.d); if (e) return e;
     avisar(j.d.id ? `${j.d.nome.trim()}: dados atualizados.` : `${j.d.nome.trim()} entrou na equipe.`);
     estado.menu = 'cadastro'; estado.sub.cadastro = 'corretor';
+  } else if (j.tipo==='rapido'){
+    const e = salvarRapido(j.d); if (e) return e;
+    avisar(`Pré-cadastro de ${j.d.nome} salvo. A tarefa para completar o cadastro está em Tarefas.`);
   } else if (j.tipo==='cliente'){
     const e = salvarCliente(j.d); if (e) return e;
     const nome = j.d.nome.trim().replace(/\s+/g,' ');
-    avisar(j.d.original ? `${nome}: dados atualizados.` : `${nome} cadastrado.`);
+    avisar(j.d.pre ? `${nome}: cadastro completo. A tarefa foi marcada como feita.` : j.d.original ? `${nome}: dados atualizados.` : `${nome} cadastrado.`);
     if (!j.d.original){ estado.menu = 'clientes'; estado.aba = 'zani'; estado.filtroCli = null; }
     estado.proxJanela = { tipo:'ficha-cliente', cli:nome, focado:true };
   } else if (j.tipo==='novo-imovel'){
@@ -1726,7 +1868,7 @@ const PERFIS_CLI = ['Comprador','Proprietário','Investidor','Locatário','Empre
 const ORIGENS_CLI = ['Instagram','Indicação','Site','Portal','Placa','Outro'];
 const perfilGrupo = p => /^compr/i.test(p||'') ? 'Comprador' : /^propriet/i.test(p||'') ? 'Proprietário' : /^locat/i.test(p||'') ? 'Locatário' : (p||'—');
 const procuraImovel = p => ['Comprador','Investidor','Locatário'].includes(perfilGrupo(p));
-const SIT_CLI = [['todos','Todos'],['negociacao','Em negociação'],['comprou','Já compraram'],['sem','Sem negociação'],['semcor','Sem corretor']];
+const SIT_CLI = [['todos','Todos'],['pre','Pré-cadastro'],['negociacao','Em negociação'],['comprou','Já compraram'],['sem','Sem negociação'],['semcor','Sem corretor']];
 function situacaoCli(c){
   const neg = estado.negocios.find(n=>n.cliente===c.nome);
   if (neg) return { id:'negociacao', txt:'Em negociação: '+ETAPAS.find(e=>e.id===neg.etapa).nome, cls:'s-receber', neg };
@@ -1744,7 +1886,7 @@ function clientesFiltrados(){
   return estado.clientes.filter(c =>
     (!t || c.nome.toLowerCase().includes(t) || (dig.length>=3 && c.tel.replace(/\D/g,'').includes(dig)) || (c.email||'').toLowerCase().includes(t)) &&
     (F.perfil==='todos' || perfilGrupo(c.perfil)===F.perfil) &&
-    (F.situacao==='todos' || (F.situacao==='semcor' ? !c.captador : situacaoCli(c).id===F.situacao))
+    (F.situacao==='todos' || (F.situacao==='semcor' ? !c.captador : F.situacao==='pre' ? !!c.pre : situacaoCli(c).id===F.situacao))
   ).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
 }
 function listaClientesHTML(){
@@ -1754,7 +1896,7 @@ function listaClientesHTML(){
       <button class="abre-ficha" data-ficha="${esc(c.nome)}" aria-label="Abrir ficha de ${esc(c.nome)}">
         <span class="avatar">${c.nome.split(' ').map(p=>p[0]).slice(0,2).join('')}</span>
         <span class="dados-cli"><b>${c.nome}</b><small>${c.tel}${c.perfil?` · ${perfilGrupo(c.perfil)}`:''}</small>
-          <span class="status ${s.cls}">${s.txt}</span>
+          <span class="status ${s.cls}">${s.txt}</span>${c.pre ? '<span class="status s-pre">Pré-cadastro</span>' : ''}
           <small>${c.captador ? 'Carteira de '+nomeCor(c.captador) : 'Ainda sem corretor'}</small></span>
         <span class="seta-cli">›</span>
       </button>
@@ -1787,7 +1929,7 @@ function rascunhoCliente(c){
   return { original: c?.nome || null, nome: c?.nome || '', tel: c?.tel || '', email: c?.email || '', nascimento: c?.nascimento || '',
     perfil: c ? perfilGrupo(c.perfil) : 'Comprador', origem: c?.origem || '', captador: c?.captador || 0, obs: '',
     bTipos: [...(b.tipos||[])], vmin: b.vmin!=null ? b.vmin.toLocaleString('pt-BR') : '', vmax: b.vmax!=null ? b.vmax.toLocaleString('pt-BR') : '',
-    bQuartos: b.quartos || null, bVagas: b.vagas || null, bBairro: b.bairro || '', bDifs: [...(b.difs||[])] };
+    bQuartos: b.quartos || null, bVagas: b.vagas || null, bBairro: b.bairro || '', bDifs: [...(b.difs||[])], pre: !!c?.pre };
 }
 function formCliente(D){
   const ch = (campo,val,txt) => `<button type="button" class="chip-f ${String(D[campo])===String(val)?'ativo':''}" data-ni="${campo}|${esc(val)}">${txt}</button>`;
@@ -1795,8 +1937,10 @@ function formCliente(D){
   const txt = (campo,rot,ph='',tipo='text',cls='',modo='') => `<label class="${cls}">${rot}<input type="${tipo}" ${modo?`inputmode="${modo}"`:''} data-ni-txt="${campo}" placeholder="${ph}" value="${esc(D[campo])}"></label>`;
   const grupo = (t,c) => `<div class="grupo-f"><div class="rot-campo">${t}</div>${c}</div>`;
   const bairros = [...new Set(estado.imoveis.map(bairroDe).filter(Boolean))].sort();
-  return `<h2 style="margin:0">${D.original ? 'Editar cliente' : 'Cadastrar cliente'}</h2>
+  const preC = D.pre && clientePorNome(D.original);
+  return `<h2 style="margin:0">${D.pre ? 'Completar cadastro' : D.original ? 'Editar cliente' : 'Cadastrar cliente'}</h2>
     <p style="color:var(--muted);margin:4px 0 0">Os campos com * são obrigatórios.</p>
+    ${preC && preC.interesse ? `<div class="nota-pre"><b>Interesse anotado no pré-cadastro</b>${esc(preC.interesse)}</div>` : ''}
     <div class="secao-ni">Contato</div>
     <div class="campos">
       ${txt('nome','Nome *','Nome completo','text','largo')}
@@ -1837,7 +1981,9 @@ function salvarCliente(D){
     estado.vendas.forEach(x=>{ if (x.cliente===D.original) x.cliente = nome; });
     estado.imoveis.forEach(x=>{ if (x.cliente===D.original) x.cliente = nome; });
     estado.interesse.forEach(x=>{ if (x.cliente===D.original) x.cliente = nome; });
+    estado.tarefas.forEach(t=>{ if (t.preCli===D.original){ t.preCli = nome; t.titulo = `Completar cadastro de ${nome}`; } });
   }
+  if (c.pre){ c.pre = false; estado.tarefas.forEach(t=>{ if (t.preCli===nome) t.feita = true; }); }
   Object.assign(c, { nome, tel, email:D.email.trim(), nascimento:D.nascimento, perfil:D.perfil, origem:D.origem, captador:D.captador||null, busca });
   if (D.obs.trim()){ c.notas = c.notas || []; c.notas.unshift({ data: isoData(new Date()), texto: D.obs.trim() }); }
   return '';
@@ -1850,7 +1996,8 @@ function fichaCliente(nome){
     ['Perfil', perfilGrupo(c.perfil)], c.origem && ['Origem', c.origem], ['Corretor', c.captador ? nomeCor(c.captador) : 'Ainda sem corretor'],
     c.cadastro && ['Cliente desde', fmtData(dataISO(c.cadastro))]].filter(Boolean);
   return `<div class="ficha-topo"><span class="avatar grande">${c.nome.split(' ').map(p=>p[0]).slice(0,2).join('')}</span>
-      <div><h2 style="margin:0">${c.nome}</h2><span class="status ${s.cls}">${s.txt}</span></div></div>
+      <div><h2 style="margin:0">${c.nome}</h2><span class="status ${s.cls}">${s.txt}</span>${c.pre ? ' <span class="status s-pre">Pré-cadastro</span>' : ''}</div></div>
+    ${c.pre ? `<div class="aviso-pre"><span>Cadastro incompleto. Falta perfil, corretor e o que ele procura.</span><button class="btn peq" data-editar-cli="${esc(c.nome)}">Completar cadastro</button></div>` : ''}
     <div class="acoes-ficha">${zap(c.nome,c.tel)}<button class="btn sec peq" data-mensagens="${esc(c.nome)}">Mensagens</button>
       <button class="btn sec peq" data-editar-cli="${esc(c.nome)}">Editar</button>
       ${c.busca ? `<button class="btn sec peq" data-para-cliente="${esc(c.nome)}">Imóveis para ele</button>` : ''}
@@ -1908,11 +2055,15 @@ function kpi(rot,val,det,cor,alvo){ const miolo = `<div class="faixa" style="bac
   return alvo ? `<button class="cartao kpi kpi-link" ${alvo} aria-label="${rot}: abrir">${miolo}</button>` : `<div class="cartao kpi">${miolo}</div>`; }
 function subabas(tela,itens,atual){return `<div class="subabas">${itens.map(([id,n])=>`<button class="subaba ${id===atual?'ativa':''}" data-sub="${tela}:${id}">${n}</button>`).join('')}</div>`}
 function tab(cols,linhas){return `<table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map(l=>`<tr>${l.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function quandoTxt(d){
+  const h = new Date(); h.setHours(0,0,0,0); const x = new Date(d); x.setHours(0,0,0,0); const dd = Math.round((x-h)/864e5);
+  return (dd===0 ? 'Hoje' : dd===1 ? 'Amanhã' : dd===-1 ? 'Ontem' : fmtData(d).slice(0,5)) + ' às ' + fmtHora(d);
+}
 function linhaTarefa(t){
   const s = situacao(t);
   const aviso = s==='atrasada' ? `<span class="aviso atrasada">${ICO.alerta} Atrasada</span>` : s==='atencao' ? `<span class="aviso atencao">${ICO.relogio} Está chegando a hora</span>` : '';
   return `<div class="tarefa ${s}"><input type="checkbox" data-tarefa="${t.id}" ${t.feita?'checked':''} aria-label="Marcar como realizada">
-    <div class="txt"><b>${t.titulo}</b><small>Hoje às ${fmtHora(t.quando)}${t.feita?' · realizada':''}</small></div>${aviso}</div>`;
+    <div class="txt"><b>${t.titulo}</b><small>${quandoTxt(t.quando)}${t.feita?' · realizada':''}</small></div>${aviso}${t.preCli && !t.feita && clientePorNome(t.preCli) ? `<button class="btn sec peq" data-editar-cli="${esc(t.preCli)}">Completar</button>` : ''}</div>`;
 }
 
 /* ===================== SÍTIO — PRESTAÇÃO DE CONTAS DA SOCIEDADE ===================== */
@@ -2051,6 +2202,7 @@ function prepararTabelas(){
 
 function render(){
   renderAbas(); renderMenu(); renderNavMobile(); salvarDados();
+  if (ouvindo && estado.janela?.tipo!=='rapido'){ ouvindo.abort(); ouvindo = null; }
   // mantém a rolagem da janela aberta quando ela é redesenhada (ex.: tocar numa opção do formulário)
   const chave = estado.filtrosAbertos ? 'filtros' : estado.janela ? 'j-'+estado.janela.tipo+(estado.janela.cat||'')+(estado.janela.msg??'') : estado.imovelAberto!=null ? 'i-'+estado.imovelAberto : '';
   const rolagem = document.querySelector('.janela')?.scrollTop || 0;
@@ -2063,6 +2215,7 @@ function render(){
   const primeiro = document.querySelector('.janela.form:not(.janela-filtros) input:not([type=radio]), .janela.form:not(.janela-filtros) select');
   if (primeiro && !estado.janela?.focado){ primeiro.focus(); estado.janela.focado = true; }
   if (estado.janela?.tipo==='venda-imovel') atualizarVenda();
+  renderFab();
 }
 
 /* janela "Registrar venda" do imóvel */
@@ -2233,6 +2386,8 @@ document.addEventListener('click', e=>{
   else if (d.acaoSitio){ estado.janela = { tipo:'sitio-'+d.acaoSitio }; }
   else if (d.acao==='novo-negocio'){ estado.janela = { tipo:'novo' }; }
   else if (d.acao==='nova-tarefa'){ estado.janela = { tipo:'tarefa' }; }
+  else if (d.acao==='rapido'){ estado.mais = false; estado.janela = { tipo:'rapido', d:{ nome:'', tel:'', interesse:'' }, focado: matchMedia('(max-width:760px)').matches }; }
+  else if (d.voz){ ouvir(d.voz, b); return; }
   else if (d.acao==='novo-cliente' || (d.acao==='cadastrar' && (estado.sub.cadastro||'clientes')==='clientes')){
     estado.janela = { tipo:'cliente', d: rascunhoCliente(null), focado:true };
   }
