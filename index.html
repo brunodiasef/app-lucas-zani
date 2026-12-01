@@ -36,6 +36,11 @@ button{font:inherit;cursor:pointer}
 .aba:hover{color:#fff;background:#23262d}
 .aba.ativa{background:var(--bg);color:var(--ink)}
 .aba .bolinha{width:8px;height:8px;border-radius:50%;background:var(--laranja)}
+.btn-rapido{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--laranja);color:#1b1d22;display:grid;place-items:center;cursor:pointer;transition:transform .15s,filter .15s}
+.btn-rapido svg{width:20px;height:20px}
+.btn-rapido:hover{filter:brightness(1.08);transform:scale(1.06)}
+.btn-rapido:active{transform:scale(.94)}
+.btn-rapido:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .topo .direita{margin-left:auto;display:flex;align-items:center;gap:12px;color:#a6aab3}
 .avatar{width:34px;height:34px;border-radius:50%;background:#2e323b;display:grid;place-items:center;color:#fff;font-weight:600}
 .btn-menu{display:none;background:none;border:0;color:#fff;font-size:22px}
@@ -52,7 +57,7 @@ button{font:inherit;cursor:pointer}
 .item .cont.alerta{background:var(--vermelho)}
 
 /* ===== Conteúdo ===== */
-.conteudo{overflow-y:auto;padding:28px 32px 100px}
+.conteudo{overflow-y:auto;padding:28px 32px}
 .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
 .cab h1{margin:0;font-size:24px}
 .cab p{margin:4px 0 0;color:var(--muted)}
@@ -308,14 +313,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   .de-ate input,.sel-f{font-size:16px;padding:10px}
 }
 .acoes-cli{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.fab-rapido{position:fixed;right:max(24px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:47;display:flex;align-items:center;gap:8px;
-  padding:13px 20px 13px 16px;border:0;border-radius:30px;background:var(--laranja);color:#1b1d22;font:inherit;font-weight:700;font-size:15px;cursor:pointer;
-  box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
-.fab-rapido:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.26)}
-.fab-rapido:active{transform:scale(.97)}
-.fab-rapido svg{width:20px;height:20px}
-.fab-rapido[hidden]{display:none}
-@media (max-width:760px){.fab-rapido{right:max(16px,env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));padding:12px 18px 12px 14px;font-size:14px}}
 .voz-tudo{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:2px dashed #f0c48d;border-radius:12px;background:#fff8ef;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .voz-tudo svg{width:26px;height:26px;flex:none;padding:10px;box-sizing:content-box;border-radius:50%;background:var(--laranja);color:#1b1d22}
 .voz-tudo b{display:block;font-size:15px}.voz-tudo small{display:block;color:var(--muted);margin-top:3px;font-size:12.5px}
@@ -457,7 +454,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   .topo .direita{display:none}
 
   /* conteúdo com espaço para a barra de baixo */
-  .conteudo{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(150px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .conteudo{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(92px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
   .app.sem-nav .conteudo{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
   .cab{margin-bottom:16px;gap:12px}
   .cab h1{font-size:22px}
@@ -591,6 +588,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   <header class="topo">
     <div class="marca"><div class="logo">L</div><span>APP LUCAS</span></div>
     <nav class="abas" id="abas"></nav>
+    <button class="btn-rapido" data-acao="rapido" aria-label="Cadastro rápido de cliente" title="Cadastro rápido de cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="direita"><span id="hoje"></span><div class="avatar">LZ</div></div>
   </header>
 
@@ -1325,12 +1323,6 @@ function salvarRapido(D){
   estado.tarefas.push({ id:Date.now(), titulo:`Completar cadastro de ${nome}`, quando:new Date(Date.now()+2*3600e3), feita:false, preCli:nome });
   D.nome = nome;
   return '';
-}
-function renderFab(){
-  let f = $('#fab-rapido');
-  if (!f){ f = document.createElement('button'); f.id = 'fab-rapido'; f.className = 'fab-rapido'; f.dataset.acao = 'rapido';
-    f.setAttribute('aria-label','Cadastro rápido de cliente'); f.innerHTML = `${ICO.novoCli}<span>Cadastro rápido</span>`; document.body.appendChild(f); }
-  f.hidden = estado.aba==='sitio' || !!estado.janela || !!estado.unidade || estado.imovelAberto!=null || !!estado.filtrosAbertos || !!estado.mais;
 }
 
 function janelaForm(){
@@ -2253,7 +2245,6 @@ function render(){
   const primeiro = document.querySelector('.janela.form:not(.janela-filtros) input:not([type=radio]), .janela.form:not(.janela-filtros) select');
   if (primeiro && !estado.janela?.focado){ primeiro.focus(); estado.janela.focado = true; }
   if (estado.janela?.tipo==='venda-imovel') atualizarVenda();
-  renderFab();
 }
 
 /* janela "Registrar venda" do imóvel */
