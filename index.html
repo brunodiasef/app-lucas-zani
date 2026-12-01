@@ -363,6 +363,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .sels-cli select,.sel-unid select{cursor:pointer;text-overflow:ellipsis}
 .s-pendente{background:#f1f2f4;color:#555}
 .lista-cli{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.cartao.lista-nomes{padding:4px 0;overflow:hidden}
+.item-cli+.item-cli{border-top:1px solid var(--line)}
+.nome-cli{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:12px 18px;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.nome-cli:hover{background:#f7f8fa}
+.nome-cli:focus-visible{outline:2px solid var(--laranja);outline-offset:-2px}
+.seta-nome{color:var(--muted);font-size:22px;line-height:1;transition:transform .15s}
+.item-cli.aberto .seta-nome{transform:rotate(90deg)}
+.item-cli.aberto .nome-cli{background:#f7f8fa}
+.det-cli{display:flex;flex-direction:column;gap:12px;padding:4px 18px 16px;background:#f7f8fa}
+.det-cli .dados-cli>span{display:flex;gap:4px;flex-wrap:wrap}
 .card-cli{display:flex;flex-direction:column;gap:12px;padding:14px}
 .abre-ficha{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:var(--ink);cursor:pointer}
 .avatar{width:42px;height:42px;flex:none;border-radius:50%;background:#fde8cc;color:#9a5a00;display:grid;place-items:center;font-weight:700;font-size:14px}
@@ -1962,16 +1972,16 @@ function clientesFiltrados(){
 function listaClientesHTML(){
   const L = clientesFiltrados();
   if (!L.length) return `<div class="cartao vazio-filtro"><b>Nenhum cliente encontrado.</b><p>Confira a busca ou os filtros.</p></div>`;
-  return `<div class="lista-cli">${L.map(c=>{ const s = situacaoCli(c); return `<div class="cartao card-cli">
-      <button class="abre-ficha" data-ficha="${esc(c.nome)}" aria-label="Abrir ficha de ${esc(c.nome)}">
-        <span class="avatar">${c.nome.split(' ').map(p=>p[0]).slice(0,2).join('')}</span>
-        <span class="dados-cli"><b>${c.nome}</b><small>${c.tel}${c.perfil?` · ${perfilGrupo(c.perfil)}`:''}</small>
-          <span class="status ${s.cls}">${s.txt}</span>${c.pre ? '<span class="status s-pre">Pré-cadastro</span>' : ''}
-          <small>${c.captador ? 'Carteira de '+nomeCor(c.captador) : 'Ainda sem corretor'}</small></span>
-        <span class="seta-cli">›</span>
-      </button>
-      <div class="acoes-cli">${zap(c.nome,c.tel)}<button class="btn sec peq" data-mensagens="${esc(c.nome)}">Mensagens</button>
-        ${c.busca ? `<button class="btn sec peq" data-para-cliente="${esc(c.nome)}">Imóveis para ele</button>` : ''}</div>
+  return `<div class="cartao lista-nomes">${L.map(c=>{ const aberto = estado.cliAberto===c.nome, s = situacaoCli(c);
+    return `<div class="item-cli ${aberto?'aberto':''}">
+      <button class="nome-cli" data-cli-abre="${esc(c.nome)}" aria-expanded="${aberto}"><span>${esc(c.nome)}</span><span class="seta-nome" aria-hidden="true">›</span></button>
+      ${aberto ? `<div class="det-cli">
+        <div class="dados-cli"><small>${c.tel}${c.perfil?` · ${perfilGrupo(c.perfil)}`:''}</small>
+          <span><span class="status ${s.cls}">${s.txt}</span>${c.pre ? '<span class="status s-pre">Pré-cadastro</span>' : ''}</span>
+          <small>${c.captador ? 'Carteira de '+nomeCor(c.captador) : 'Ainda sem corretor'}</small></div>
+        <div class="acoes-cli"><button class="btn peq" data-ficha="${esc(c.nome)}">Ver ficha</button>${zap(c.nome,c.tel)}<button class="btn sec peq" data-mensagens="${esc(c.nome)}">Mensagens</button>
+          ${c.busca ? `<button class="btn sec peq" data-para-cliente="${esc(c.nome)}">Imóveis para ele</button>` : ''}</div>
+      </div>` : ''}
     </div>`}).join('')}</div>`;
 }
 TELAS.clientes = function(){
@@ -2464,6 +2474,7 @@ document.addEventListener('click', e=>{
     estado.janela = { tipo:'cliente', d: rascunhoCliente(null), focado:true };
   }
   else if (d.acao==='cadastrar' && estado.sub.cadastro==='corretor'){ estado.janela = { tipo:'corretor', d: rascunhoCorretor(null), focado:true }; }
+  else if (d.cliAbre!==undefined){ estado.cliAberto = estado.cliAberto===d.cliAbre ? null : d.cliAbre; const l = $('#lista-clientes'); if (l){ l.innerHTML = listaClientesHTML(); return; } }
   else if (d.editarImo!==undefined){ estado.janela = { tipo:'novo-imovel', d: rascunhoDeImovel(estado.imoveis[Number(d.editarImo)], Number(d.editarImo)), focado:true }; }
   else if (d.editarCor){ estado.janela = { tipo:'corretor', d: rascunhoCorretor(corretor(Number(d.editarCor))), focado:true }; }
   else if (d.ficha){ estado.janela ={ tipo:'ficha-cliente', cli:d.ficha, focado:true }; }
