@@ -1404,6 +1404,13 @@ function janelaForm(){
         <label>Data<input type="date" id="a-data" value="${isoData(new Date())}"></label>
         <label class="largo">Observação (opcional)<input type="text" id="a-obs" placeholder="Ex.: PIX de novembro"></label>
       </div>${erro}${botoesJanela('Registrar acerto')}`;
+  } else if (j.tipo==='pre-site'){ // quem chegou pelo botão "Acessar aplicativo" do site
+    corpo = `<h2 style="margin:0">Pré-cadastro</h2>
+      <p style="color:var(--muted);margin:4px 0 16px">Você tem interesse em <b style="color:var(--text,inherit)">${esc(j.imovel)}</b>. Deixe seu nome e telefone: a Zani Imóveis entra em contato com você.</p>
+      <div class="campos">
+        <label class="largo">Seu nome<input type="text" id="p-nome" autocomplete="name" placeholder="Nome e sobrenome"></label>
+        <label class="largo">Telefone / WhatsApp<input type="tel" id="p-tel" autocomplete="tel" inputmode="tel" placeholder="(27) 90000-0000"></label>
+      </div>${erro}${botoesJanela('Enviar pré-cadastro')}`;
   } else if (j.tipo==='novo'){
     corpo = `<h2 style="margin:0">Novo interessado</h2>
       <p style="color:var(--muted);margin:4px 0 16px">O cliente entra na etapa Interessado e aguarda o Lucas encaminhar para um corretor.</p>
@@ -1546,6 +1553,21 @@ function confirmarJanela(){
     estado.sitio.acertos.push({ id:Date.now(), data:dataDe(val('a-data')), de, para:outroSocio(de), valor, obs:val('a-obs') });
     estado.sub.sitio='acertos';
     avisar(`Acerto de ${real2(valor)} registrado.`);
+  } else if (j.tipo==='pre-site'){
+    const nome = nomeProprio(val('p-nome').replace(/[<>&"'`,.;]/g,' ')), dig = val('p-tel').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');
+    if (!nome) return 'Preencha o seu nome.';
+    if (dig.length<10 || dig.length>11) return 'Preencha o telefone com DDD (10 ou 11 números).';
+    const tel = formatarTel(dig), hoje = isoData(new Date());
+    estado.negocios.push({ id:Date.now(), cliente:nome, tel, imovel:j.imovel, origem:'Site', etapa:'interessado' });
+    // cliente novo entra como pré-cadastro, com a tarefa para o Lucas completar depois
+    const jaTem = estado.clientes.find(c=>c.nome.toLowerCase()===nome.toLowerCase() || String(c.tel||'').replace(/\D/g,'')===dig);
+    if (!jaTem){
+      estado.clientes.push({ nome, tel, email:'', nascimento:'', perfil:'Comprador', origem:'Site', captador:null, cadastro:hoje,
+        notas:[{ data:hoje, texto:'Interesse: '+j.imovel+' (pré-cadastro feito pelo site)' }], interesse:j.imovel, pre:true });
+      estado.tarefas.push({ id:Date.now()+1, titulo:`Completar cadastro de ${nome}`, quando:new Date(Date.now()-1000), feita:false, preCli:nome });
+    }
+    estado.aba = 'zani'; estado.menu = 'negociacao'; estado.etapaMob = 'interessado';
+    avisar(`${nome}, recebemos o seu pré-cadastro. Aguarde o retorno da Zani Imóveis.`);
   } else if (j.tipo==='novo'){
     if (!val('f-nome')) return 'Preencha o nome do cliente.';
     estado.negocios.push({ id:Date.now(), cliente:val('f-nome'), tel:val('f-tel'), imovel:val('f-imovel')||'A definir', origem:val('f-origem'), etapa:'interessado' });
@@ -2584,10 +2606,24 @@ async function carregarArquivos(){
     r.onerror = () => ok();
   });
 }
+// Chegada pelo site (botão "Acessar aplicativo"): endereço terminado em #interesse?imovel=Nome do imóvel.
+// Abre direto na Negociação, etapa Interessado, com a janela de pré-cadastro.
+function lerInteresseDoSite(){
+  if (!location.hash.startsWith('#interesse')) return false;
+  let imovel = '';
+  try { imovel = new URLSearchParams(location.hash.split('?')[1] || '').get('imovel') || ''; } catch(e){}
+  imovel = imovel.replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,120) || 'A definir'; // o texto vem do endereço: nada de código
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} // recarregar a página não reabre a janela
+  Object.assign(estado, { aba:'zani', menu:'negociacao', etapaMob:'interessado', mais:false, imovelAberto:null, unidade:null, filtrosAbertos:false });
+  estado.janela = { tipo:'pre-site', imovel };
+  return true;
+}
+addEventListener('hashchange', () => { if (lerInteresseDoSite()) render(); });
 async function iniciar(){
   carregarDados();
   try { await carregarArquivos(); } catch(e){ console.warn('Arquivos não carregados', e); }
   try { navigator.storage?.persist?.(); } catch(e){}
+  lerInteresseDoSite();
   render();
 }
 // garante que nada se perde ao sair (ex.: texto digitado direto na janela da unidade)
