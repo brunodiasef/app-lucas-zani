@@ -1296,20 +1296,36 @@ const iniciais = n => String(n||'').split(' ').filter(Boolean).map(p=>p[0]).slic
 const limparTexto = s => String(s||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,120); // texto que vem de fora: nada de código
 const soDigitos = t => String(t||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');
 const contaPorTel = dig => estado.acesso.contas.find(c=>c.tel===dig);
-function salvarAcesso(){ try { localStorage.setItem(CHAVE_ACESSO, JSON.stringify(estado.acesso)); } catch(e){} }
+const CHAVE_SESSAO = 'zani-sessao-v1'; // quem está usando ESTA aba (cada aba pode estar com uma pessoa)
+const contaValida = c => !!c && [c.nome,c.tel,c.sal,c.hash].every(x=>typeof x==='string' && x);
+const imobValida = i => !!i && [i.usuario,i.sal,i.hash].every(x=>typeof x==='string' && x);
+const lerGuardado = (onde, chave) => { try { const o = JSON.parse(onde.getItem(chave) || 'null'); return o && typeof o==='object' ? o : null; } catch(e){ return null; } };
+// Outra aba pode ter criado contas depois que esta abriu: junta antes de gravar, para não apagar nenhuma
+function juntarContas(o){
+  const A = estado.acesso; if (!o) return;
+  (Array.isArray(o.contas) ? o.contas : []).filter(contaValida).forEach(c=>{ if (!A.contas.some(x=>x.tel===c.tel)) A.contas.push({ nome:c.nome, tel:c.tel, sal:c.sal, hash:c.hash }); });
+  if (!A.imob && imobValida(o.imob)) A.imob = { usuario:o.imob.usuario, sal:o.imob.sal, hash:o.imob.hash };
+}
+// Outra aba acabou de gravar as contas: esta aba passa a usar as mesmas (sem mexer em quem está usando esta aba)
+function adotarContas(o){
+  const A = estado.acesso; if (!o) return;
+  A.contas = (Array.isArray(o.contas) ? o.contas : []).filter(contaValida).map(c=>({ nome:c.nome, tel:c.tel, sal:c.sal, hash:c.hash }));
+  A.imob = imobValida(o.imob) ? { usuario:o.imob.usuario, sal:o.imob.sal, hash:o.imob.hash } : null;
+}
+function salvarAcesso(){
+  try { juntarContas(lerGuardado(localStorage, CHAVE_ACESSO)); localStorage.setItem(CHAVE_ACESSO, JSON.stringify(estado.acesso)); } catch(e){}
+  try { sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({ sessao:estado.acesso.sessao, cliente:estado.acesso.cliente })); } catch(e){}
+}
 // acesso = quem está usando agora (sessao), a conta da imobiliária (imob) e as contas dos clientes (contas).
 // As senhas nunca são guardadas: fica só um resumo embaralhado delas (hash), que não dá para ler de volta.
 function carregarAcesso(){
   const A = estado.acesso = { sessao:null, cliente:null, imob:null, contas:[], ultimaAba:'cliente' };
-  try {
-    const o = JSON.parse(localStorage.getItem(CHAVE_ACESSO) || 'null'); if (!o || typeof o!=='object') return;
-    const txt = x => typeof x==='string' && x;
-    if (Array.isArray(o.contas)) A.contas = o.contas.filter(c=>c && txt(c.nome) && txt(c.tel) && txt(c.sal) && txt(c.hash)).map(c=>({ nome:c.nome, tel:c.tel, sal:c.sal, hash:c.hash }));
-    if (o.imob && txt(o.imob.usuario) && txt(o.imob.sal) && txt(o.imob.hash)) A.imob = { usuario:o.imob.usuario, sal:o.imob.sal, hash:o.imob.hash };
-    if (o.ultimaAba==='imob') A.ultimaAba = 'imob';
-    if (o.sessao==='imobiliaria' && A.imob) A.sessao = 'imobiliaria';
-    else if (o.sessao==='cliente' && A.contas.some(c=>c.nome===o.cliente)){ A.sessao = 'cliente'; A.cliente = o.cliente; }
-  } catch(e){}
+  const o = lerGuardado(localStorage, CHAVE_ACESSO); if (!o) return;
+  adotarContas(o);
+  if (o.ultimaAba==='imob') A.ultimaAba = 'imob';
+  const s = lerGuardado(sessionStorage, CHAVE_SESSAO) || o; // esta aba lembra de quem estava nela; aba nova segue o último acesso do aparelho
+  if (s.sessao==='imobiliaria' && A.imob) A.sessao = 'imobiliaria';
+  else if (s.sessao==='cliente' && A.contas.some(c=>c.nome===s.cliente)){ A.sessao = 'cliente'; A.cliente = s.cliente; }
 }
 // Resumo embaralhado da senha (PBKDF2 do navegador); onde isso não existir, usa uma conta simples
 async function resumoSenha(senha, sal){
@@ -2878,9 +2894,10 @@ function paraTexto(){
   DADOS_SITIO.forEach(k => o.sitio[k] = estado.sitio[k]);
   return JSON.stringify(o, function(k,v){ const bruto = this[k]; return bruto instanceof Date ? { __data: bruto.getTime() } : v; });
 }
-let ultimoSalvo = '';
+let ultimoSalvo = '', ultimoBruto = '';
+const semCarimbo = t => t.replace(/"salvo":\d+,?/, ''); // a hora do salvamento não conta como mudança
 function salvarDados(){
-  try { const t = paraTexto(); if (t !== ultimoSalvo){ localStorage.setItem(CHAVE_DADOS, t); ultimoSalvo = t; } }
+  try { const t = paraTexto(), c = semCarimbo(t); if (c !== ultimoSalvo){ localStorage.setItem(CHAVE_DADOS, t); ultimoSalvo = c; ultimoBruto = t; } }
   catch(e){ if (!salvarDados.avisou){ salvarDados.avisou = true; console.warn('Não foi possível guardar os dados', e); } }
 }
 function carregarDados(){
@@ -2889,7 +2906,7 @@ function carregarDados(){
     const o = JSON.parse(t, (k,v) => v && typeof v==='object' && v.__data!==undefined && Object.keys(v).length===1 ? new Date(v.__data) : v);
     DADOS_ZANI.forEach(k => { if (Array.isArray(o[k])) estado[k] = o[k]; });
     DADOS_SITIO.forEach(k => { if (o.sitio && o.sitio[k]!==undefined) estado.sitio[k] = o.sitio[k]; });
-    ultimoSalvo = t; return true;
+    ultimoBruto = t; ultimoSalvo = semCarimbo(paraTexto()); return true;
   } catch(e){ console.warn('Dados guardados ilegíveis', e); return false; }
 }
 // banco de arquivos
@@ -2935,6 +2952,19 @@ function lerInteresseDoSite(){
   return true;
 }
 addEventListener('hashchange', () => { if (lerInteresseDoSite()) render(); });
+// Duas abas do aplicativo abertas no mesmo navegador: quando uma grava, a outra passa a mostrar a mesma coisa.
+// Sem isto, a aba que ficou para trás gravava os dados antigos por cima e apagava o que a outra tinha feito.
+function sincronizarAbas(){
+  try {
+    adotarContas(lerGuardado(localStorage, CHAVE_ACESSO));
+    const t = localStorage.getItem(CHAVE_DADOS);
+    if (!t || t===ultimoBruto || semCarimbo(paraTexto())!==ultimoSalvo) return; // nada novo, ou esta aba tem mudança ainda não gravada
+    if (!carregarDados()) return;
+    if (!estado.janela && !estado.unidade && estado.imovelAberto==null && !estado.filtrosAbertos) render(); // não redesenha por cima de uma janela aberta
+  } catch(e){ console.warn('Sincronizar abas', e); }
+}
+addEventListener('storage', e => { if (e.key===CHAVE_DADOS || e.key===CHAVE_ACESSO) sincronizarAbas(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible') sincronizarAbas(); });
 async function iniciar(){
   carregarDados(); carregarAcesso();
   try { await carregarArquivos(); } catch(e){ console.warn('Arquivos não carregados', e); }
