@@ -618,7 +618,34 @@ body.modo-cliente .abas,body.modo-cliente .btn-rapido{display:none}
 .passos span{flex:1;min-width:96px;padding:8px 10px;border-radius:9px;background:#eef0f3;color:var(--muted);font-size:12.5px;font-weight:600;text-align:center}
 .passos .feito{background:#e3f4e8;color:#1c7a3d}
 .passos .atual{background:var(--amarelo);color:#1b1d22}
-.rodape-acesso{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:26px;padding:12px 14px;border:1px dashed #c9cdd4;border-radius:10px;font-size:13px;color:var(--muted)}
+/* ===== card de entrada (cliente ou imobiliária) ===== */
+#entrada{display:none}
+body.na-entrada .app,body.na-entrada .nav-mobile,body.na-entrada #maisMobile{display:none}
+body.na-entrada #entrada{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;overflow-y:auto;padding:20px;box-sizing:border-box;background:var(--side)}
+.entrada-card{width:100%;max-width:400px;margin:auto;background:#fff;border-radius:16px;padding:24px;box-sizing:border-box;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.entrada-marca{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.entrada-marca .logo{width:44px;height:44px;flex:none;border-radius:11px;background:var(--laranja);display:grid;place-items:center;color:#1b1d22;font-weight:800;font-size:20px}
+.entrada-marca b{display:block;font-size:18px}
+.entrada-marca small{color:var(--muted);font-size:13px}
+.entrada-abas{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eef0f3;border-radius:11px;padding:4px;margin-bottom:16px}
+.entrada-abas button{border:0;background:transparent;border-radius:8px;padding:10px 6px;font:inherit;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}
+.entrada-abas button.ativa{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.entrada-imovel{background:#fff8ef;border:1px solid #f3dfb0;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+.entrada-imovel b{display:block;font-size:12px;color:#7a4b00;margin-bottom:2px}
+.entrada-card h2{margin:0 0 4px;font-size:18px}
+.entrada-card .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.entrada-card label{display:block;font-size:13px;font-weight:600;margin-bottom:12px}
+.entrada-card input{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:inherit;font-size:16px;font-weight:400;padding:11px 12px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#fff}
+.entrada-card .erro{margin:0 0 12px}
+.entrada-card .btn{display:block;width:100%;padding:13px;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.entrada-card .btn:disabled{opacity:.6;cursor:default}
+.entrada-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.entrada-links button{border:0;background:none;padding:4px 0;font:inherit;font-size:13.5px;font-weight:600;color:#9a5a00;cursor:pointer;text-decoration:underline}
+.entrada-nota{font-size:12px;line-height:1.45;color:var(--muted);margin:16px 0 0}
+.btn-sair{flex:none;display:flex;align-items:center;gap:6px;border:1px solid #3a3f4a;background:transparent;color:#d5d8de;border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.btn-sair:hover{background:#23262d;color:#fff}
+.btn-sair svg{width:16px;height:16px}
+@media (max-width:760px){.btn-sair{margin-left:auto;padding:8px}.btn-sair span{display:none}.topo{gap:8px}.aba{flex:1 1 auto;white-space:nowrap;padding:0 6px}}
 </style>
 <div class="app" id="app">
   <header class="topo">
@@ -626,6 +653,7 @@ body.modo-cliente .abas,body.modo-cliente .btn-rapido{display:none}
     <nav class="abas" id="abas"></nav>
     <button class="btn-rapido" data-acao="rapido" aria-label="Cadastro rápido de cliente" title="Cadastro rápido de cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="direita"><span id="hoje"></span><div class="avatar">LZ</div></div>
+    <button class="btn-sair" data-acao="sair" aria-label="Sair do aplicativo" title="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Sair</span></button>
   </header>
 
   <aside class="lateral" id="lateral">
@@ -637,6 +665,7 @@ body.modo-cliente .abas,body.modo-cliente .btn-rapido{display:none}
 </div>
 <nav class="nav-mobile" id="navMobile" aria-label="Menu principal"></nav>
 <div id="maisMobile"></div>
+<div id="entrada"></div>
 
 <script>
 /* ===================== DADOS DE EXEMPLO ===================== */
@@ -1261,33 +1290,202 @@ const TELAS = {
 // Simulação: por enquanto a identificação fica guardada no aparelho. Com o banco de dados, isto vira o acesso (login) do cliente.
 const CHAVE_ACESSO = 'zani-acesso-v1';
 const MENU_CLIENTE = ['inicio','negociacao','imoveis','cadastro','lancamentos'];
-const ehCliente = () => estado.acesso?.modo==='cliente';
+const ehCliente = () => estado.acesso?.sessao==='cliente';
 const euCliente = () => estado.acesso?.cliente ? clientePorNome(estado.acesso.cliente) : null;
 const iniciais = n => String(n||'').split(' ').filter(Boolean).map(p=>p[0]).slice(0,2).join('').toUpperCase();
 const limparTexto = s => String(s||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,120); // texto que vem de fora: nada de código
+const soDigitos = t => String(t||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');
+const contaPorTel = dig => estado.acesso.contas.find(c=>c.tel===dig);
 function salvarAcesso(){ try { localStorage.setItem(CHAVE_ACESSO, JSON.stringify(estado.acesso)); } catch(e){} }
+// acesso = quem está usando agora (sessao), a conta da imobiliária (imob) e as contas dos clientes (contas).
+// As senhas nunca são guardadas: fica só um resumo embaralhado delas (hash), que não dá para ler de volta.
 function carregarAcesso(){
-  estado.acesso = { modo:'imobiliaria', cliente:null };
-  try { const o = JSON.parse(localStorage.getItem(CHAVE_ACESSO) || 'null');
-    if (o && typeof o==='object') estado.acesso = { modo: o.modo==='cliente' ? 'cliente' : 'imobiliaria', cliente: typeof o.cliente==='string' ? o.cliente : null };
+  const A = estado.acesso = { sessao:null, cliente:null, imob:null, contas:[], ultimaAba:'cliente' };
+  try {
+    const o = JSON.parse(localStorage.getItem(CHAVE_ACESSO) || 'null'); if (!o || typeof o!=='object') return;
+    const txt = x => typeof x==='string' && x;
+    if (Array.isArray(o.contas)) A.contas = o.contas.filter(c=>c && txt(c.nome) && txt(c.tel) && txt(c.sal) && txt(c.hash)).map(c=>({ nome:c.nome, tel:c.tel, sal:c.sal, hash:c.hash }));
+    if (o.imob && txt(o.imob.usuario) && txt(o.imob.sal) && txt(o.imob.hash)) A.imob = { usuario:o.imob.usuario, sal:o.imob.sal, hash:o.imob.hash };
+    if (o.ultimaAba==='imob') A.ultimaAba = 'imob';
+    if (o.sessao==='imobiliaria' && A.imob) A.sessao = 'imobiliaria';
+    else if (o.sessao==='cliente' && A.contas.some(c=>c.nome===o.cliente)){ A.sessao = 'cliente'; A.cliente = o.cliente; }
   } catch(e){}
 }
-function entrarComo(modo){
-  estado.acesso.modo = modo; salvarAcesso();
-  Object.assign(estado, { aba:'zani', menu:'inicio', mais:false, janela:null, imovelAberto:null, unidade:null, filtrosAbertos:false });
+// Resumo embaralhado da senha (PBKDF2 do navegador); onde isso não existir, usa uma conta simples
+async function resumoSenha(senha, sal){
+  const bytes = t => new TextEncoder().encode(t);
+  try {
+    const chave = await crypto.subtle.importKey('raw', bytes(senha), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt:bytes(sal), iterations:100000, hash:'SHA-256' }, chave, 256);
+    return 'p1:' + [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  } catch(e){
+    let h = 5381; for (const c of sal+'|'+senha) h = (((h<<5)+h) ^ c.charCodeAt(0)) >>> 0;
+    return 's1:' + h.toString(16);
+  }
 }
-// Ajusta o topo e trava o menu conforme quem está usando
+function novoSal(){
+  const a = new Uint8Array(16);
+  try { crypto.getRandomValues(a); } catch(e){ for (let i=0;i<a.length;i++) a[i] = Math.floor(Math.random()*256); }
+  return [...a].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function abrirSessao(tipo, cliente=null, menu='inicio'){
+  Object.assign(estado.acesso, { sessao:tipo, cliente, ultimaAba: tipo==='cliente' ? 'cliente' : 'imob' }); salvarAcesso();
+  estado.entrada = null;
+  Object.assign(estado, { aba:'zani', menu, etapaMob:'interessado', mais:false, janela:null, imovelAberto:null, unidade:null, filtrosAbertos:false });
+}
+function sair(){
+  Object.assign(estado.acesso, { sessao:null, cliente:null }); salvarAcesso();
+  Object.assign(estado, { entrada:null, mais:false, janela:null, imovelAberto:null, unidade:null, filtrosAbertos:false });
+  $('#entrada').innerHTML = ''; render();
+}
+// Mudou o nome ou o celular no cadastro: a conta de acesso acompanha
+function atualizarConta(antigo, novo, tel){
+  const A = estado.acesso, ct = A.contas.find(c=>c.nome===antigo), dig = soDigitos(tel); let mudou = false;
+  if (antigo && A.cliente===antigo && antigo!==novo){ A.cliente = novo; mudou = true; }
+  if (ct && ct.nome!==novo){ ct.nome = novo; mudou = true; }
+  if (ct && dig.length>=10 && dig!==ct.tel && !contaPorTel(dig)){ ct.tel = dig; mudou = true; }
+  if (mudou) salvarAcesso();
+}
+// Ajusta o topo e trava o menu conforme quem está usando; sem ninguém identificado, mostra o card de entrada
 function prepararAcesso(){
-  const cli = ehCliente(), eu = cli ? euCliente() : null;
+  const A = estado.acesso;
+  if (A.sessao==='cliente' && !euCliente()){ A.sessao = null; A.cliente = null; salvarAcesso(); } // o cadastro deixou de existir
+  const fora = !A.sessao, cli = ehCliente(), eu = cli ? euCliente() : null;
+  document.body.classList.toggle('na-entrada', fora);
+  if (!fora && $('#entrada').innerHTML) $('#entrada').innerHTML = '';
   if (cli){ estado.aba = 'zani'; estado.mais = false; if (!MENU_CLIENTE.includes(estado.menu)) estado.menu = 'inicio'; }
   document.body.classList.toggle('modo-cliente', cli);
   $('.marca .logo').textContent = cli ? 'Z' : 'L';
   $('.marca span').textContent = cli ? 'ZANI IMÓVEIS' : 'APP LUCAS';
   $('.topo .avatar').textContent = cli ? (eu ? iniciais(eu.nome) : '?') : 'LZ';
 }
+
+/* card de entrada */
+const TEXTO_ENTRADA = {
+  'cliente-novo':      ['Primeiro acesso', 'Crie o seu acesso para acompanhar o atendimento.', 'Cadastrar e entrar'],
+  'cliente-entrar':    ['Entrar', 'Digite o celular e a senha do seu cadastro.', 'Entrar'],
+  'cliente-redefinir': ['Criar senha nova', 'Digite o celular do seu cadastro e a senha nova.', 'Salvar senha e entrar'],
+  'imob-criar':        ['Primeiro acesso da imobiliária', 'Crie o usuário e a senha da equipe.', 'Criar acesso e entrar'],
+  'imob-entrar':       ['Acesso da imobiliária', 'Digite o usuário e a senha da equipe.', 'Entrar'],
+  'imob-redefinir':    ['Criar usuário e senha novos', 'Os dados do aplicativo continuam guardados.', 'Salvar e entrar'],
+};
+function passoEntrada(){
+  const A = estado.acesso;
+  const E = estado.entrada || (estado.entrada = { aba: A.ultimaAba==='imob' ? 'imob' : 'cliente', passo:null, imovel:null });
+  if (E.aba==='imob') return !A.imob ? 'imob-criar' : E.passo==='redefinir' ? 'imob-redefinir' : 'imob-entrar';
+  if (!E.passo) E.passo = A.contas.length ? 'entrar' : 'novo';
+  return 'cliente-' + E.passo;
+}
+function renderEntrada(){
+  const p = passoEntrada(), E = estado.entrada, [titulo, sub, botao] = TEXTO_ENTRADA[p];
+  const campo = (id, rot, tipo, extra='') => `<label>${rot}<input id="${id}" type="${tipo}" ${extra}></label>`;
+  const link = (ir, txt) => `<button type="button" data-entrada-ir="${ir}">${txt}</button>`;
+  const celular = campo('e-tel','Celular com DDD','tel','inputmode="tel" autocomplete="tel" placeholder="(27) 90000-0000"');
+  const usuario = campo('e-usuario','Usuário','text','autocomplete="username" autocapitalize="none" spellcheck="false"');
+  const senha = (rot, nova, id='e-senha') => campo(id, rot, 'password', `autocomplete="${nova ? 'new-password' : 'current-password'}"`);
+  const campos = {
+    'cliente-novo': campo('e-nome','Seu nome','text','autocomplete="name" placeholder="Nome e sobrenome"') + celular + senha('Crie uma senha', true),
+    'cliente-entrar': celular + senha('Senha', false),
+    'cliente-redefinir': celular + senha('Senha nova', true),
+    'imob-criar': usuario + senha('Crie uma senha', true) + senha('Repita a senha', true, 'e-senha2'),
+    'imob-entrar': usuario + senha('Senha', false),
+    'imob-redefinir': usuario + senha('Senha nova', true) + senha('Repita a senha', true, 'e-senha2'),
+  }[p];
+  const links = {
+    'cliente-novo': link('entrar','Já tenho cadastro'),
+    'cliente-entrar': link('novo','Primeiro acesso? Cadastre-se') + link('redefinir','Esqueci a senha'),
+    'cliente-redefinir': link('entrar','Voltar'),
+    'imob-criar': '',
+    'imob-entrar': link('redefinir','Esqueci a senha'),
+    'imob-redefinir': link('entrar','Voltar'),
+  }[p];
+  $('#entrada').innerHTML = `<div class="entrada-card">
+    <div class="entrada-marca"><div class="logo">Z</div><div><b>Zani Imóveis</b><small>Aplicativo da imobiliária</small></div></div>
+    <div class="entrada-abas" role="tablist" aria-label="Como você quer entrar?">
+      <button type="button" role="tab" aria-selected="${E.aba==='cliente'}" class="${E.aba==='cliente'?'ativa':''}" data-entrada-aba="cliente">Sou cliente</button>
+      <button type="button" role="tab" aria-selected="${E.aba==='imob'}" class="${E.aba==='imob'?'ativa':''}" data-entrada-aba="imob">Sou da imobiliária</button>
+    </div>
+    ${E.aba==='cliente' && E.imovel ? `<div class="entrada-imovel"><b>Imóvel de interesse</b>${esc(E.imovel)}</div>` : ''}
+    <form id="form-entrada" novalidate>
+      <h2>${titulo}</h2><p class="sub">${sub}</p>
+      ${campos}
+      <p class="erro" role="alert" hidden></p>
+      <button class="btn" type="submit">${botao}</button>
+      ${links ? `<div class="entrada-links">${links}</div>` : ''}
+    </form>
+    <p class="entrada-nota">Fase de demonstração: os acessos ficam guardados só neste aparelho. Não use uma senha que você usa em outros lugares.</p>
+  </div>`;
+  if (!matchMedia('(max-width:760px)').matches) $('#entrada input')?.focus(); // no celular, não abre o teclado sozinho
+}
+async function enviarEntrada(){
+  const p = passoEntrada(), E = estado.entrada, A = estado.acesso;
+  const v = id => ($('#'+id)?.value || '').trim(), senha = $('#e-senha')?.value || '';
+  const falha = msg => { const e = $('#entrada .erro'); e.textContent = msg; e.hidden = false; };
+  if (p.startsWith('cliente')){
+    const dig = soDigitos(v('e-tel'));
+    if (p==='cliente-novo'){
+      const nome = nomeProprio(v('e-nome').replace(/[<>&"'`,.;]/g,' '));
+      if (!nome) return falha('Preencha o seu nome.');
+      if (dig.length<10 || dig.length>11) return falha('Preencha o celular com DDD (10 ou 11 números).');
+      if (senha.length<4) return falha('Crie uma senha com pelo menos 4 caracteres.');
+      if (contaPorTel(dig)) return falha('Este celular já tem cadastro. Toque em "Já tenho cadastro" e entre com a sua senha.');
+      const porTel = estado.clientes.find(c=>soDigitos(c.tel)===dig); // a imobiliária já tinha este celular: usa o mesmo cadastro
+      if (!porTel && estado.clientes.some(c=>c.nome.toLowerCase()===nome.toLowerCase())) return falha('Já existe um cadastro com esse nome. Escreva também o sobrenome.');
+      const sal = novoSal(), hash = await resumoSenha(senha, sal);
+      const dono = porTel ? porTel.nome : nome, tel = formatarTel(dig), hoje = isoData(new Date()), imovel = E.imovel || 'A definir';
+      if (!porTel){ // cliente novo entra como pré-cadastro, com a tarefa para a imobiliária completar depois
+        estado.clientes.push({ nome, tel, email:'', nascimento:'', perfil:'Comprador', origem:'Site', captador:null, cadastro:hoje,
+          notas:[{ data:hoje, texto:'Cadastro feito pelo próprio cliente no aplicativo' + (E.imovel ? '. Interesse: '+E.imovel : '') }], interesse: E.imovel || '', pre:true });
+        estado.tarefas.push({ id:Date.now()+1, titulo:`Completar cadastro de ${nome}`, quando:new Date(Date.now()-1000), feita:false, preCli:nome });
+      }
+      if (!estado.negocios.some(n=>n.cliente===dono && (n.imovel===imovel || !E.imovel)))
+        estado.negocios.push({ id:Date.now(), cliente:dono, tel:porTel ? porTel.tel : tel, imovel, origem:'Site', etapa:'interessado' });
+      A.contas.push({ nome:dono, tel:dig, sal, hash });
+      abrirSessao('cliente', dono, E.imovel ? 'negociacao' : 'inicio');
+      avisar(`${dono.split(' ')[0]}, seu cadastro foi feito. Aguarde o retorno da Zani Imóveis.`);
+    } else {
+      const ct = contaPorTel(dig);
+      if (p==='cliente-redefinir'){
+        if (!ct) return falha('Não há cadastro com esse celular neste aparelho.');
+        if (senha.length<4) return falha('Crie uma senha com pelo menos 4 caracteres.');
+        ct.sal = novoSal(); ct.hash = await resumoSenha(senha, ct.sal);
+      } else if (!ct || await resumoSenha(senha, ct.sal)!==ct.hash) return falha('Celular ou senha incorretos.');
+      if (!clientePorNome(ct.nome)) return falha('Não encontramos o seu cadastro. Fale com a Zani Imóveis.');
+      const imovel = E.imovel;
+      abrirSessao('cliente', ct.nome, imovel ? 'negociacao' : 'inicio');
+      if (imovel) registrarInteresse(imovel); else if (p==='cliente-redefinir') avisar('Senha nova salva.');
+    }
+  } else {
+    const usuario = v('e-usuario').toLowerCase();
+    if (p==='imob-entrar'){
+      if (usuario!==A.imob.usuario || await resumoSenha(senha, A.imob.sal)!==A.imob.hash) return falha('Usuário ou senha incorretos.');
+    } else {
+      if (usuario.length<3) return falha('Crie um usuário com pelo menos 3 letras.');
+      if (senha.length<4) return falha('Crie uma senha com pelo menos 4 caracteres.');
+      if (senha!==($('#e-senha2')?.value || '')) return falha('As duas senhas não são iguais.');
+      const sal = novoSal(); A.imob = { usuario, sal, hash: await resumoSenha(senha, sal) };
+    }
+    abrirSessao('imobiliaria');
+    if (p!=='imob-entrar') avisar('Usuário e senha da imobiliária salvos neste aparelho.');
+  }
+  render(); $('#conteudo').scrollTop = 0;
+}
+document.addEventListener('submit', e => {
+  if (e.target.id!=='form-entrada') return;
+  e.preventDefault();
+  const b = e.target.querySelector('[type=submit]'); if (b.disabled) return;
+  b.disabled = true;
+  enviarEntrada().catch(err => { console.warn('Entrada', err); const p = $('#entrada .erro'); if (p){ p.textContent = 'Não foi possível entrar. Tente de novo.'; p.hidden = false; } })
+    .finally(() => { const bt = $('#form-entrada [type=submit]'); if (bt) bt.disabled = false; });
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('#entrada button'); if (!b || !estado.entrada) return;
+  if (b.dataset.entradaAba){ estado.entrada.aba = b.dataset.entradaAba; estado.entrada.passo = null; renderEntrada(); }
+  else if (b.dataset.entradaIr){ estado.entrada.passo = b.dataset.entradaIr; renderEntrada(); }
+});
 // O que o cliente não pode acionar, mesmo que o botão apareça por engano
 const SO_IMOBILIARIA = ['statusUnid','statusImovel','okVenda','editarImo','editarCor','ficha','mensagens','avancar','perder','encaminhar','reuniao','iniciarNeg','paraCliente','notaCli','msgDireta','acaoSitio','aba'];
-const ACOES_CLIENTE = ['entrar-imobiliaria','pre-site'];
+const ACOES_CLIENTE = ['sair'];
 function acaoBloqueadaCliente(d){
   const alvo = d.menu || d.ir;
   return !!((alvo && !MENU_CLIENTE.includes(alvo)) || SO_IMOBILIARIA.some(k=>d[k]!==undefined) || (d.acao && !ACOES_CLIENTE.includes(d.acao))
@@ -1313,26 +1511,15 @@ function situacaoNegCliente(n){
 }
 const cardNegCliente = n => `<div class="cartao"><div class="trilha" style="display:block">Imóvel de interesse</div><h3 style="margin:0">${esc(n.imovel)}</h3>
   ${passosNeg(n)}<p style="margin:0;color:var(--muted)">${situacaoNegCliente(n)}</p></div>`;
-const semIdentidade = () => `<div class="cartao"><h3 style="margin-top:0">Faça o seu pré-cadastro</h3>
-  <p style="color:var(--muted);margin-top:0">Deixe seu nome e telefone para a Zani Imóveis entrar em contato e você acompanhar o atendimento por aqui.</p>
-  <button class="btn" data-acao="pre-site">Fazer pré-cadastro</button></div>`;
 const semNegociacao = () => `<div class="cartao"><p style="margin:0;color:var(--muted)">Você ainda não tem negociação em andamento. Escolha um imóvel em Imóveis ou em Lançamentos e toque em "Tenho interesse".</p></div>`;
 const blocoInteresse = (texto, livre=true) => `<div class="mudar-status">${livre
   ? `<button class="btn larga" data-interesse="${esc(texto)}">Tenho interesse</button><p class="dica-ni">A Zani Imóveis recebe o seu interesse e entra em contato.</p>`
   : `<p class="dica-ni" style="margin:0">Este imóvel não está disponível no momento.</p>`}</div>`;
-// Faixa no fim da página: troca entre a visão do cliente e a da imobiliária (na simulação, sem senha)
-function rodapeAcesso(){
-  if (ehCliente()) return `<div class="rodape-acesso"><span>Você está vendo o aplicativo como cliente.</span><button class="btn sec peq" data-acao="entrar-imobiliaria">Entrar como imobiliária</button></div>`;
-  const eu = euCliente();
-  if (eu && estado.aba==='zani' && ['inicio','negociacao'].includes(estado.menu))
-    return `<div class="rodape-acesso"><span>Simulação do site: veja o aplicativo como o cliente enxerga.</span><button class="btn sec peq" data-acao="entrar-cliente">Ver como ${esc(eu.nome)}</button></div>`;
-  return '';
-}
 const legCard = t => `<div style="color:var(--muted);font-size:13px;margin-top:2px">${t}</div>`;
 const TELAS_CLIENTE = {
   inicio(){
     const eu = euCliente();
-    if (!eu) return cab('Bem-vindo à Zani Imóveis','Acompanhe aqui o seu atendimento.') + semIdentidade();
+    if (!eu) return '';
     const negs = estado.negocios.filter(n=>n.cliente===eu.nome);
     const disp = estado.imoveis.filter(i=>i.status==='Disponível').length, unid = estado.lancamentos.flatMap(l=>l.unidades).filter(u=>u.st==='disp').length;
     return cab(`${saudacao()}, ${esc(eu.nome.split(' ')[0])}`,'Acompanhe aqui o seu atendimento na Zani Imóveis.') + `
@@ -1350,7 +1537,7 @@ const TELAS_CLIENTE = {
   },
   negociacao(){
     const eu = euCliente();
-    if (!eu) return cab('Negociação','Acompanhe aqui o andamento do seu atendimento.') + semIdentidade();
+    if (!eu) return '';
     const negs = estado.negocios.filter(n=>n.cliente===eu.nome), compras = estado.vendas.filter(v=>v.cliente===eu.nome);
     return cab('Negociação','O andamento do seu atendimento, do primeiro contato ao fechamento do negócio.') +
       (negs.length ? [...negs].reverse().map(cardNegCliente).join('') : semNegociacao()) +
@@ -1358,7 +1545,7 @@ const TELAS_CLIENTE = {
   },
   cadastro(){
     const eu = euCliente();
-    if (!eu) return cab('Cadastro','Os seus dados na Zani Imóveis.') + semIdentidade();
+    if (!eu) return '';
     const info = [['Nome', eu.nome], ['Telefone / WhatsApp', eu.tel], ['E-mail', eu.email || 'Não informado'],
       ['Data de nascimento', eu.nascimento ? fmtData(dataISO(eu.nascimento)) : 'Não informada'], ['Perfil', perfilGrupo(eu.perfil)], ['Situação', eu.pre ? 'Pré-cadastro' : 'Cadastro completo']];
     return cab('Cadastro','Os seus dados na Zani Imóveis.', `<button class="btn" data-editar-cli="${esc(eu.nome)}">${eu.pre?'Completar meu cadastro':'Editar meu cadastro'}</button>`) + `
@@ -1533,13 +1720,6 @@ function janelaForm(){
         <label>Data<input type="date" id="a-data" value="${isoData(new Date())}"></label>
         <label class="largo">Observação (opcional)<input type="text" id="a-obs" placeholder="Ex.: PIX de novembro"></label>
       </div>${erro}${botoesJanela('Registrar acerto')}`;
-  } else if (j.tipo==='pre-site'){ // quem chegou pelo botão "Acessar aplicativo" do site
-    corpo = `<h2 style="margin:0">Pré-cadastro</h2>
-      <p style="color:var(--muted);margin:4px 0 16px">${j.imovel && j.imovel!=='A definir' ? `Você tem interesse em <b style="color:var(--ink)">${esc(j.imovel)}</b>. ` : ''}Deixe seu nome e telefone: a Zani Imóveis entra em contato com você.</p>
-      <div class="campos">
-        <label class="largo">Seu nome<input type="text" id="p-nome" autocomplete="name" placeholder="Nome e sobrenome"></label>
-        <label class="largo">Telefone / WhatsApp<input type="tel" id="p-tel" autocomplete="tel" inputmode="tel" placeholder="(27) 90000-0000"></label>
-      </div>${erro}${botoesJanela('Enviar pré-cadastro')}`;
   } else if (j.tipo==='novo'){
     corpo = `<h2 style="margin:0">Novo interessado</h2>
       <p style="color:var(--muted);margin:4px 0 16px">O cliente entra na etapa Interessado e aguarda o Lucas encaminhar para um corretor.</p>
@@ -1682,24 +1862,6 @@ function confirmarJanela(){
     estado.sitio.acertos.push({ id:Date.now(), data:dataDe(val('a-data')), de, para:outroSocio(de), valor, obs:val('a-obs') });
     estado.sub.sitio='acertos';
     avisar(`Acerto de ${real2(valor)} registrado.`);
-  } else if (j.tipo==='pre-site'){
-    const nome = nomeProprio(val('p-nome').replace(/[<>&"'`,.;]/g,' ')), dig = val('p-tel').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');
-    if (!nome) return 'Preencha o seu nome.';
-    if (dig.length<10 || dig.length>11) return 'Preencha o telefone com DDD (10 ou 11 números).';
-    const tel = formatarTel(dig), hoje = isoData(new Date());
-    // cliente novo entra como pré-cadastro, com a tarefa para o Lucas completar depois
-    const jaTem = estado.clientes.find(c=>c.nome.toLowerCase()===nome.toLowerCase() || String(c.tel||'').replace(/\D/g,'')===dig);
-    const dono = jaTem ? jaTem.nome : nome;
-    if (!jaTem){
-      estado.clientes.push({ nome, tel, email:'', nascimento:'', perfil:'Comprador', origem:'Site', captador:null, cadastro:hoje,
-        notas:[{ data:hoje, texto:'Pré-cadastro feito pelo site' + (j.imovel!=='A definir' ? '. Interesse: '+j.imovel : '') }], interesse: j.imovel!=='A definir' ? j.imovel : '', pre:true });
-      estado.tarefas.push({ id:Date.now()+1, titulo:`Completar cadastro de ${nome}`, quando:new Date(Date.now()-1000), feita:false, preCli:nome });
-    }
-    if (!estado.negocios.some(n=>n.cliente===dono && n.imovel===j.imovel))
-      estado.negocios.push({ id:Date.now(), cliente:dono, tel:jaTem ? jaTem.tel : tel, imovel:j.imovel, origem:'Site', etapa:'interessado' });
-    estado.acesso = { modo:'cliente', cliente:dono }; salvarAcesso(); // a partir daqui a pessoa vê só o que é dela
-    estado.aba = 'zani'; estado.menu = 'negociacao'; estado.etapaMob = 'interessado';
-    avisar(`${dono.split(' ')[0]}, recebemos o seu pré-cadastro. Aguarde o retorno da Zani Imóveis.`);
   } else if (j.tipo==='novo'){
     if (!val('f-nome')) return 'Preencha o nome do cliente.';
     estado.negocios.push({ id:Date.now(), cliente:val('f-nome'), tel:val('f-tel'), imovel:val('f-imovel')||'A definir', origem:val('f-origem'), etapa:'interessado' });
@@ -1739,7 +1901,7 @@ function confirmarJanela(){
   } else if (j.tipo==='cliente'){
     const e = salvarCliente(j.d); if (e) return e;
     const nome = j.d.nome.trim().replace(/\s+/g,' ');
-    if (estado.acesso?.cliente && estado.acesso.cliente===j.d.original && nome!==j.d.original){ estado.acesso.cliente = nome; salvarAcesso(); } // mudou o nome: continua sendo a mesma pessoa
+    atualizarConta(j.d.original, nome, j.d.tel);
     if (ehCliente()){ estado.menu = 'cadastro'; avisar('Seu cadastro foi salvo. Obrigado!'); return; }
     avisar(j.d.pre ? `${nome}: cadastro completo. A tarefa foi marcada como feita.` : j.d.original ? `${nome}: dados atualizados.` : `${nome} cadastrado.`);
     if (!j.d.original){ estado.menu = 'clientes'; estado.aba = 'zani'; estado.filtroCli = null; }
@@ -2446,12 +2608,13 @@ function prepararTabelas(){
 
 function render(){
   prepararAcesso();
+  if (!estado.acesso.sessao){ if (!$('#entrada').innerHTML) renderEntrada(); return; }
   renderAbas(); renderMenu(); renderNavMobile(); salvarDados();
   if (ouvindo && estado.janela?.tipo!=='rapido'){ ouvindo.abort(); ouvindo = null; }
   // mantém a rolagem da janela aberta quando ela é redesenhada (ex.: tocar numa opção do formulário)
   const chave = estado.filtrosAbertos ? 'filtros' : estado.janela ? 'j-'+estado.janela.tipo+(estado.janela.cat||'')+(estado.janela.msg??'') : estado.imovelAberto!=null ? 'i-'+estado.imovelAberto : '';
   const rolagem = document.querySelector('.janela')?.scrollTop || 0;
-  $('#conteudo').innerHTML = (estado.aba==='sitio' ? telaSitio() : ehCliente() && TELAS_CLIENTE[estado.menu] ? TELAS_CLIENTE[estado.menu]() : TELAS[estado.menu]()) + rodapeAcesso() + janelaForm();
+  $('#conteudo').innerHTML = (estado.aba==='sitio' ? telaSitio() : ehCliente() && TELAS_CLIENTE[estado.menu] ? TELAS_CLIENTE[estado.menu]() : TELAS[estado.menu]()) + janelaForm();
   const jn = document.querySelector('.janela');
   if (jn && chave && chave===render.chave) jn.scrollTop = rolagem;
   render.chave = chave;
@@ -2537,14 +2700,11 @@ document.addEventListener('click', e=>{
   if (e.target.matches('[data-fechar-mais]')){ estado.mais=false; render(); return; }
   const b = e.target.closest('button, input'); if(!b) return;
   const d = b.dataset;
+  if (d.acao==='sair'){ sair(); return; }
   if (ehCliente() && acaoBloqueadaCliente(d)) return;
-  if (d.acao==='entrar-imobiliaria'){ entrarComo('imobiliaria'); avisar('Agora você está vendo o aplicativo como imobiliária.'); render(); $('#conteudo').scrollTop = 0; return; }
-  if (d.acao==='entrar-cliente'){ entrarComo('cliente'); render(); $('#conteudo').scrollTop = 0; return; }
-  if (d.acao==='pre-site'){ estado.janela = { tipo:'pre-site', imovel:'A definir' }; render(); return; }
   if (d.interesse){
-    const texto = limparTexto(d.interesse); estado.imovelAberto = null; estado.unidade = null;
-    if (euCliente()){ registrarInteresse(texto); estado.menu = 'negociacao'; } else estado.janela = { tipo:'pre-site', imovel:texto };
-    render(); $('#conteudo').scrollTop = 0; return;
+    estado.imovelAberto = null; estado.unidade = null; estado.menu = 'negociacao';
+    registrarInteresse(limparTexto(d.interesse)); render(); $('#conteudo').scrollTop = 0; return;
   }
   if (d.unidade){ estado.unidade = d.unidade.split(':').map(Number); estado.fotoUnid = 0; }
   else if (d.imovel){ estado.imovelAberto = Number(d.imovel); estado.fotoUnid = 0; }
@@ -2762,12 +2922,16 @@ function lerInteresseDoSite(){
   if (!location.hash.startsWith('#interesse')) return false;
   let imovel = '';
   try { imovel = new URLSearchParams(location.hash.split('?')[1] || '').get('imovel') || ''; } catch(e){}
-  imovel = limparTexto(imovel) || 'A definir';
-  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} // recarregar a página não reabre a janela
-  estado.acesso.modo = 'cliente'; salvarAcesso(); // quem vem do site entra como cliente
-  Object.assign(estado, { aba:'zani', menu:'negociacao', etapaMob:'interessado', mais:false, imovelAberto:null, unidade:null, filtrosAbertos:false, janela:null });
-  if (euCliente()) registrarInteresse(imovel); // já fez o pré-cadastro neste aparelho
-  else estado.janela = { tipo:'pre-site', imovel };
+  imovel = limparTexto(imovel);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} // recarregar a página não repete a chegada
+  Object.assign(estado, { mais:false, imovelAberto:null, unidade:null, filtrosAbertos:false, janela:null });
+  if (ehCliente() && euCliente()){ // cliente já identificado neste aparelho: só registra o novo interesse
+    Object.assign(estado, { aba:'zani', menu:'negociacao' }); registrarInteresse(imovel);
+  } else { // cai no card de entrada, com "Sou cliente" já escolhido e o imóvel guardado
+    Object.assign(estado.acesso, { sessao:null, cliente:null }); salvarAcesso();
+    estado.entrada = { aba:'cliente', passo:null, imovel: imovel || null };
+    $('#entrada').innerHTML = '';
+  }
   return true;
 }
 addEventListener('hashchange', () => { if (lerInteresseDoSite()) render(); });
