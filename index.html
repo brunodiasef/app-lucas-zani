@@ -611,6 +611,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 }
 @keyframes sobe{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.janela{animation:none}}
+/* ===== modo cliente (quem chega pelo site) ===== */
+body.modo-cliente .abas,body.modo-cliente .btn-rapido{display:none}
+.meu-card{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.passos{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 12px}
+.passos span{flex:1;min-width:96px;padding:8px 10px;border-radius:9px;background:#eef0f3;color:var(--muted);font-size:12.5px;font-weight:600;text-align:center}
+.passos .feito{background:#e3f4e8;color:#1c7a3d}
+.passos .atual{background:var(--amarelo);color:#1b1d22}
+.rodape-acesso{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:26px;padding:12px 14px;border:1px dashed #c9cdd4;border-radius:10px;font-size:13px;color:var(--muted)}
 </style>
 <div class="app" id="app">
   <header class="topo">
@@ -963,11 +971,17 @@ const atrasadas = () => estado.tarefas.filter(t=>situacao(t)==='atrasada').lengt
 const $ = s => document.querySelector(s);
 
 function renderAbas(){
+  if (ehCliente()){ $('#abas').innerHTML = ''; return; }
   $('#abas').innerHTML = ABAS.map(a =>
     `<button class="aba ${a.id===estado.aba?'ativa':''}" data-aba="${a.id}">${a.id==='zani'?'<span class="bolinha"></span>':''}${a.nome}</button>`).join('');
 }
 
 function renderMenu(){
+  if (ehCliente()){
+    $('#menu').innerHTML = MENU_CLIENTE.map(id => { const m = MENU.find(x=>x.id===id);
+      return `<button class="item ${id===estado.menu?'ativo':''}" data-menu="${id}">${m.icone}${m.nome}</button>`; }).join('');
+    return;
+  }
   if (estado.aba==='sitio'){ // a aba Sítio tem só o Financeiro
     $('#menu').innerHTML = `<button class="item ativo" data-aba="sitio">${MENU.find(m=>m.id==='financeiro').icone}Financeiro</button>`;
     return;
@@ -1196,9 +1210,9 @@ const TELAS = {
   },
 
   imoveis(){
-    const F = filtroImo(), lista = imoveisFiltrados(), tags = tagsFiltro(), n = qtdFiltros();
+    const F = filtroImo(), lista = imoveisFiltrados().filter(i=>!ehCliente() || i.status!=='Vendido'), tags = tagsFiltro(), n = qtdFiltros();
     const cli = F.paraCliente;
-    return cab('Imóveis','Carteira de imóveis da imobiliária. Toque em um imóvel para ver os detalhes e mudar o status.', `<button class="btn" data-acao="novo-imovel">+ Cadastrar imóvel</button>`) + `
+    return (ehCliente() ? cab('Imóveis','Imóveis da Zani Imóveis. Toque em um imóvel para ver os detalhes.') : cab('Imóveis','Carteira de imóveis da imobiliária. Toque em um imóvel para ver os detalhes e mudar o status.', `<button class="btn" data-acao="novo-imovel">+ Cadastrar imóvel</button>`)) + `
     ${cli ? `<div class="faixa-cliente">${ICO.user}<span>Imóveis para o perfil de <b>${cli}</b>: ${textoBusca(clientePorNome(cli)?.busca)}</span><button class="btn sec peq" data-limpar-filtros>Ver todos</button></div>` : ''}
     <div class="barra-filtros">
       <button class="btn sec btn-filtros" data-abrir-filtros>${ICO.filtro} Filtros${n?` <span class="qtd">${n}</span>`:''}</button>
@@ -1223,7 +1237,7 @@ const TELAS = {
   },
 
   lancamentos(){
-    return cab('Lançamentos','Vendas de imóveis na planta.', `<button class="btn" data-acao="novo-lancamento">+ Novo lançamento</button>`) +
+    return (ehCliente() ? cab('Lançamentos','Imóveis na planta. Escolha uma unidade para ver os detalhes.') : cab('Lançamentos','Vendas de imóveis na planta.', `<button class="btn" data-acao="novo-lancamento">+ Novo lançamento</button>`)) +
     estado.lancamentos.map(l=>{
       const c = s=>l.unidades.filter(u=>u.st===s).length;
       return `<div class="cartao">
@@ -1236,9 +1250,124 @@ const TELAS = {
       <label class="sel-unid"><span>Unidades na planta</span>
         <select class="sel-f" data-sel-unidade="${estado.lancamentos.indexOf(l)}" aria-label="Escolher unidade de ${esc(l.nome)}">
           <option value="">Escolha uma unidade</option>
-          ${Object.entries(ST_UNID).map(([st,nomeSt])=>{ const us = l.unidades.map((u,ui)=>[u,ui]).filter(([u])=>u.st===st); return us.length ? `<optgroup label="${({disp:'Disponíveis',res:'Reservadas',vend:'Vendidas'})[st]} (${us.length})">${us.map(([u,ui])=>`<option value="${ui}" ${estado.unidade && estado.unidade[0]===estado.lancamentos.indexOf(l) && estado.unidade[1]===ui ? 'selected':''}>Unidade ${u.num} · ${u.quartos} quartos · ${u.area} m² · ${real(u.valor)}${u.cliente && u.st!=='disp' ? ' · '+esc(u.cliente) : ''}</option>`).join('')}</optgroup>` : ''; }).join('')}
+          ${Object.entries(ST_UNID).map(([st,nomeSt])=>{ const us = l.unidades.map((u,ui)=>[u,ui]).filter(([u])=>u.st===st); return us.length ? `<optgroup label="${({disp:'Disponíveis',res:'Reservadas',vend:'Vendidas'})[st]} (${us.length})">${us.map(([u,ui])=>`<option value="${ui}" ${estado.unidade && estado.unidade[0]===estado.lancamentos.indexOf(l) && estado.unidade[1]===ui ? 'selected':''}>Unidade ${u.num} · ${u.quartos} quartos · ${u.area} m² · ${real(u.valor)}${!ehCliente() && u.cliente && u.st!=='disp' ? ' · '+esc(u.cliente) : ''}</option>`).join('')}</optgroup>` : ''; }).join('')}
         </select></label>
     </div>`}).join('') + janelaUnidade();
+  },
+};
+
+/* ===================== MODO CLIENTE ===================== */
+// Quem chega pelo site vê só o que é dele: início, o seu card e o status da negociação, imóveis, o próprio cadastro e lançamentos.
+// Simulação: por enquanto a identificação fica guardada no aparelho. Com o banco de dados, isto vira o acesso (login) do cliente.
+const CHAVE_ACESSO = 'zani-acesso-v1';
+const MENU_CLIENTE = ['inicio','negociacao','imoveis','cadastro','lancamentos'];
+const ehCliente = () => estado.acesso?.modo==='cliente';
+const euCliente = () => estado.acesso?.cliente ? clientePorNome(estado.acesso.cliente) : null;
+const iniciais = n => String(n||'').split(' ').filter(Boolean).map(p=>p[0]).slice(0,2).join('').toUpperCase();
+const limparTexto = s => String(s||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,120); // texto que vem de fora: nada de código
+function salvarAcesso(){ try { localStorage.setItem(CHAVE_ACESSO, JSON.stringify(estado.acesso)); } catch(e){} }
+function carregarAcesso(){
+  estado.acesso = { modo:'imobiliaria', cliente:null };
+  try { const o = JSON.parse(localStorage.getItem(CHAVE_ACESSO) || 'null');
+    if (o && typeof o==='object') estado.acesso = { modo: o.modo==='cliente' ? 'cliente' : 'imobiliaria', cliente: typeof o.cliente==='string' ? o.cliente : null };
+  } catch(e){}
+}
+function entrarComo(modo){
+  estado.acesso.modo = modo; salvarAcesso();
+  Object.assign(estado, { aba:'zani', menu:'inicio', mais:false, janela:null, imovelAberto:null, unidade:null, filtrosAbertos:false });
+}
+// Ajusta o topo e trava o menu conforme quem está usando
+function prepararAcesso(){
+  const cli = ehCliente(), eu = cli ? euCliente() : null;
+  if (cli){ estado.aba = 'zani'; estado.mais = false; if (!MENU_CLIENTE.includes(estado.menu)) estado.menu = 'inicio'; }
+  document.body.classList.toggle('modo-cliente', cli);
+  $('.marca .logo').textContent = cli ? 'Z' : 'L';
+  $('.marca span').textContent = cli ? 'ZANI IMÓVEIS' : 'APP LUCAS';
+  $('.topo .avatar').textContent = cli ? (eu ? iniciais(eu.nome) : '?') : 'LZ';
+}
+// O que o cliente não pode acionar, mesmo que o botão apareça por engano
+const SO_IMOBILIARIA = ['statusUnid','statusImovel','okVenda','editarImo','editarCor','ficha','mensagens','avancar','perder','encaminhar','reuniao','iniciarNeg','paraCliente','notaCli','msgDireta','acaoSitio','aba'];
+const ACOES_CLIENTE = ['entrar-imobiliaria','pre-site'];
+function acaoBloqueadaCliente(d){
+  const alvo = d.menu || d.ir;
+  return !!((alvo && !MENU_CLIENTE.includes(alvo)) || SO_IMOBILIARIA.some(k=>d[k]!==undefined) || (d.acao && !ACOES_CLIENTE.includes(d.acao))
+    || (d.editarCli!==undefined && d.editarCli!==estado.acesso.cliente));
+}
+// Cliente já identificado demonstra interesse em mais um imóvel: entra um novo card na etapa Interessado
+function registrarInteresse(imovel){
+  const eu = euCliente(); if (!eu) return false;
+  if (!imovel || imovel==='A definir') return true;
+  if (estado.negocios.some(n=>n.cliente===eu.nome && n.imovel===imovel)){ avisar('Você já demonstrou interesse neste imóvel. Aguarde o retorno da Zani Imóveis.'); return true; }
+  const semImovel = estado.negocios.find(n=>n.cliente===eu.nome && n.imovel==='A definir' && n.etapa==='interessado');
+  if (semImovel) semImovel.imovel = imovel;
+  else estado.negocios.push({ id:Date.now(), cliente:eu.nome, tel:eu.tel, imovel, origem:'Site', etapa:'interessado' });
+  avisar('Interesse registrado. Aguarde o retorno da Zani Imóveis.');
+  return true;
+}
+const passosNeg = n => { const at = ETAPAS.findIndex(e=>e.id===n.etapa);
+  return `<div class="passos">${ETAPAS.map((e,i)=>`<span class="${i<at?'feito':i===at?'atual':''}">${i<at?'✓ ':''}${e.nome}</span>`).join('')}</div>`; };
+function situacaoNegCliente(n){
+  if (n.reuniao) return `Reunião de fechamento marcada para ${fmtData(n.reuniao.quando)} às ${fmtHora(n.reuniao.quando)}${n.reuniao.local ? ', em '+esc(n.reuniao.local) : ''}.`;
+  if (n.corretor){ const c = corretor(n.corretor); return `Seu atendimento está com ${esc(c?.nome || 'um corretor da Zani Imóveis')}${c?.tel ? ' · '+esc(c.tel) : ''}.`; }
+  return 'Recebemos o seu interesse. Aguarde o retorno da Zani Imóveis.';
+}
+const cardNegCliente = n => `<div class="cartao"><div class="trilha" style="display:block">Imóvel de interesse</div><h3 style="margin:0">${esc(n.imovel)}</h3>
+  ${passosNeg(n)}<p style="margin:0;color:var(--muted)">${situacaoNegCliente(n)}</p></div>`;
+const semIdentidade = () => `<div class="cartao"><h3 style="margin-top:0">Faça o seu pré-cadastro</h3>
+  <p style="color:var(--muted);margin-top:0">Deixe seu nome e telefone para a Zani Imóveis entrar em contato e você acompanhar o atendimento por aqui.</p>
+  <button class="btn" data-acao="pre-site">Fazer pré-cadastro</button></div>`;
+const semNegociacao = () => `<div class="cartao"><p style="margin:0;color:var(--muted)">Você ainda não tem negociação em andamento. Escolha um imóvel em Imóveis ou em Lançamentos e toque em "Tenho interesse".</p></div>`;
+const blocoInteresse = (texto, livre=true) => `<div class="mudar-status">${livre
+  ? `<button class="btn larga" data-interesse="${esc(texto)}">Tenho interesse</button><p class="dica-ni">A Zani Imóveis recebe o seu interesse e entra em contato.</p>`
+  : `<p class="dica-ni" style="margin:0">Este imóvel não está disponível no momento.</p>`}</div>`;
+// Faixa no fim da página: troca entre a visão do cliente e a da imobiliária (na simulação, sem senha)
+function rodapeAcesso(){
+  if (ehCliente()) return `<div class="rodape-acesso"><span>Você está vendo o aplicativo como cliente.</span><button class="btn sec peq" data-acao="entrar-imobiliaria">Entrar como imobiliária</button></div>`;
+  const eu = euCliente();
+  if (eu && estado.aba==='zani' && ['inicio','negociacao'].includes(estado.menu))
+    return `<div class="rodape-acesso"><span>Simulação do site: veja o aplicativo como o cliente enxerga.</span><button class="btn sec peq" data-acao="entrar-cliente">Ver como ${esc(eu.nome)}</button></div>`;
+  return '';
+}
+const legCard = t => `<div style="color:var(--muted);font-size:13px;margin-top:2px">${t}</div>`;
+const TELAS_CLIENTE = {
+  inicio(){
+    const eu = euCliente();
+    if (!eu) return cab('Bem-vindo à Zani Imóveis','Acompanhe aqui o seu atendimento.') + semIdentidade();
+    const negs = estado.negocios.filter(n=>n.cliente===eu.nome);
+    const disp = estado.imoveis.filter(i=>i.status==='Disponível').length, unid = estado.lancamentos.flatMap(l=>l.unidades).filter(u=>u.st==='disp').length;
+    return cab(`${saudacao()}, ${esc(eu.nome.split(' ')[0])}`,'Acompanhe aqui o seu atendimento na Zani Imóveis.') + `
+    <div class="cartao meu-card"><span class="avatar grande">${iniciais(eu.nome)}</span>
+      <div style="flex:1;min-width:180px"><h3 style="margin:0">${esc(eu.nome)}</h3><div style="color:var(--muted);margin-top:2px">${esc(eu.tel)}</div>
+        <div style="margin-top:8px"><span class="status ${eu.pre?'s-pre':'s-recebido'}" style="margin-left:0">${eu.pre?'Pré-cadastro':'Cadastro completo'}</span></div></div>
+      <button class="btn ${eu.pre?'':'sec'}" data-ir="cadastro">${eu.pre?'Completar meu cadastro':'Ver meu cadastro'}</button></div>
+    <h3 class="tit-det" style="font-size:16px">Status da sua negociação</h3>
+    ${negs.length ? cardNegCliente(negs[negs.length-1]) + (negs.length>1 ? `<button class="btn sec peq" data-ir="negociacao">Ver os ${negs.length} imóveis de interesse →</button>` : '') : semNegociacao()}
+    <div class="grade g3" style="margin-top:20px">
+      ${cardIni('imoveis', disp, 'data-ir-limpa="1"', legCard('imóveis disponíveis'))}
+      ${cardIni('lancamentos', unid, '', legCard('unidades na planta disponíveis'))}
+      ${cardIni('negociacao', negs.length, '', legCard(negs.length===1 ? 'imóvel de interesse' : 'imóveis de interesse'))}
+    </div>`;
+  },
+  negociacao(){
+    const eu = euCliente();
+    if (!eu) return cab('Negociação','Acompanhe aqui o andamento do seu atendimento.') + semIdentidade();
+    const negs = estado.negocios.filter(n=>n.cliente===eu.nome), compras = estado.vendas.filter(v=>v.cliente===eu.nome);
+    return cab('Negociação','O andamento do seu atendimento, do primeiro contato ao fechamento do negócio.') +
+      (negs.length ? [...negs].reverse().map(cardNegCliente).join('') : semNegociacao()) +
+      (compras.length ? `<h3 class="tit-det" style="font-size:16px">Negócios fechados</h3>` + compras.map(v=>`<div class="cartao"><b>${esc(v.imovel)}</b><div style="color:var(--muted);margin-top:4px">Fechado em ${fmtData(v.data)}</div></div>`).join('') : '');
+  },
+  cadastro(){
+    const eu = euCliente();
+    if (!eu) return cab('Cadastro','Os seus dados na Zani Imóveis.') + semIdentidade();
+    const info = [['Nome', eu.nome], ['Telefone / WhatsApp', eu.tel], ['E-mail', eu.email || 'Não informado'],
+      ['Data de nascimento', eu.nascimento ? fmtData(dataISO(eu.nascimento)) : 'Não informada'], ['Perfil', perfilGrupo(eu.perfil)], ['Situação', eu.pre ? 'Pré-cadastro' : 'Cadastro completo']];
+    return cab('Cadastro','Os seus dados na Zani Imóveis.', `<button class="btn" data-editar-cli="${esc(eu.nome)}">${eu.pre?'Completar meu cadastro':'Editar meu cadastro'}</button>`) + `
+    <div class="cartao">
+      ${eu.pre ? `<div class="aviso-pre" style="margin-top:0"><span>Seu cadastro está incompleto. Complete para a imobiliária encontrar o imóvel certo para você.</span></div>` : ''}
+      <div class="info-unid">${info.map(([r,v])=>`<div><span>${r}</span><b>${esc(v)}</b></div>`).join('')}</div>
+      ${eu.interesse ? `<h3 class="tit-det">Imóvel de interesse</h3><p style="margin:0">${esc(eu.interesse)}</p>` : ''}
+      ${eu.busca ? `<h3 class="tit-det">O que você procura</h3><p style="margin:0">${textoBusca(eu.busca)}</p>` : ''}
+    </div>`;
   },
 };
 
@@ -1406,7 +1535,7 @@ function janelaForm(){
       </div>${erro}${botoesJanela('Registrar acerto')}`;
   } else if (j.tipo==='pre-site'){ // quem chegou pelo botão "Acessar aplicativo" do site
     corpo = `<h2 style="margin:0">Pré-cadastro</h2>
-      <p style="color:var(--muted);margin:4px 0 16px">Você tem interesse em <b style="color:var(--text,inherit)">${esc(j.imovel)}</b>. Deixe seu nome e telefone: a Zani Imóveis entra em contato com você.</p>
+      <p style="color:var(--muted);margin:4px 0 16px">${j.imovel && j.imovel!=='A definir' ? `Você tem interesse em <b style="color:var(--ink)">${esc(j.imovel)}</b>. ` : ''}Deixe seu nome e telefone: a Zani Imóveis entra em contato com você.</p>
       <div class="campos">
         <label class="largo">Seu nome<input type="text" id="p-nome" autocomplete="name" placeholder="Nome e sobrenome"></label>
         <label class="largo">Telefone / WhatsApp<input type="tel" id="p-tel" autocomplete="tel" inputmode="tel" placeholder="(27) 90000-0000"></label>
@@ -1558,16 +1687,19 @@ function confirmarJanela(){
     if (!nome) return 'Preencha o seu nome.';
     if (dig.length<10 || dig.length>11) return 'Preencha o telefone com DDD (10 ou 11 números).';
     const tel = formatarTel(dig), hoje = isoData(new Date());
-    estado.negocios.push({ id:Date.now(), cliente:nome, tel, imovel:j.imovel, origem:'Site', etapa:'interessado' });
     // cliente novo entra como pré-cadastro, com a tarefa para o Lucas completar depois
     const jaTem = estado.clientes.find(c=>c.nome.toLowerCase()===nome.toLowerCase() || String(c.tel||'').replace(/\D/g,'')===dig);
+    const dono = jaTem ? jaTem.nome : nome;
     if (!jaTem){
       estado.clientes.push({ nome, tel, email:'', nascimento:'', perfil:'Comprador', origem:'Site', captador:null, cadastro:hoje,
-        notas:[{ data:hoje, texto:'Interesse: '+j.imovel+' (pré-cadastro feito pelo site)' }], interesse:j.imovel, pre:true });
+        notas:[{ data:hoje, texto:'Pré-cadastro feito pelo site' + (j.imovel!=='A definir' ? '. Interesse: '+j.imovel : '') }], interesse: j.imovel!=='A definir' ? j.imovel : '', pre:true });
       estado.tarefas.push({ id:Date.now()+1, titulo:`Completar cadastro de ${nome}`, quando:new Date(Date.now()-1000), feita:false, preCli:nome });
     }
+    if (!estado.negocios.some(n=>n.cliente===dono && n.imovel===j.imovel))
+      estado.negocios.push({ id:Date.now(), cliente:dono, tel:jaTem ? jaTem.tel : tel, imovel:j.imovel, origem:'Site', etapa:'interessado' });
+    estado.acesso = { modo:'cliente', cliente:dono }; salvarAcesso(); // a partir daqui a pessoa vê só o que é dela
     estado.aba = 'zani'; estado.menu = 'negociacao'; estado.etapaMob = 'interessado';
-    avisar(`${nome}, recebemos o seu pré-cadastro. Aguarde o retorno da Zani Imóveis.`);
+    avisar(`${dono.split(' ')[0]}, recebemos o seu pré-cadastro. Aguarde o retorno da Zani Imóveis.`);
   } else if (j.tipo==='novo'){
     if (!val('f-nome')) return 'Preencha o nome do cliente.';
     estado.negocios.push({ id:Date.now(), cliente:val('f-nome'), tel:val('f-tel'), imovel:val('f-imovel')||'A definir', origem:val('f-origem'), etapa:'interessado' });
@@ -1607,6 +1739,8 @@ function confirmarJanela(){
   } else if (j.tipo==='cliente'){
     const e = salvarCliente(j.d); if (e) return e;
     const nome = j.d.nome.trim().replace(/\s+/g,' ');
+    if (estado.acesso?.cliente && estado.acesso.cliente===j.d.original && nome!==j.d.original){ estado.acesso.cliente = nome; salvarAcesso(); } // mudou o nome: continua sendo a mesma pessoa
+    if (ehCliente()){ estado.menu = 'cadastro'; avisar('Seu cadastro foi salvo. Obrigado!'); return; }
     avisar(j.d.pre ? `${nome}: cadastro completo. A tarefa foi marcada como feita.` : j.d.original ? `${nome}: dados atualizados.` : `${nome} cadastrado.`);
     if (!j.d.original){ estado.menu = 'clientes'; estado.aba = 'zani'; estado.filtroCli = null; }
     estado.proxJanela = { tipo:'ficha-cliente', cli:nome, focado:true };
@@ -1704,13 +1838,13 @@ function janelaUnidade(){
           <span class="status ${u.st==='disp'?'s-recebido':u.st==='res'?'s-receber':'s-atrasado'}">${ST_UNID[u.st]}</span>
         </div>
         <div class="info-unid">${info.map(([r,v])=>`<div><span>${r}</span><b>${v}</b></div>`).join('')}</div>
-        <div class="mudar-status">
+        ${ehCliente() ? blocoInteresse(l.nome+' · Unidade '+u.num, u.st==='disp') : `<div class="mudar-status">
           <span>Status da unidade</span>
           <div class="seletor">${Object.entries(ST_UNID).map(([k,n])=>`<button class="op-${k} ${u.st===k?'ativo':''}" data-status-unid="${k}">${n}</button>`).join('')}</div>
           ${u.st!=='disp' ? `<label class="cliente-unid">${u.st==='res'?'Reservada para':'Vendida para'}
             <input type="text" data-cliente-unid placeholder="Nome do cliente" value="${u.cliente||''}" list="lista-clientes"></label>
             <datalist id="lista-clientes">${estado.clientes.map(c=>`<option value="${c.nome}">`).join('')}</datalist>` : ''}
-        </div>
+        </div>`}
       </div>
     </div></div>`;
 }
@@ -1770,7 +1904,7 @@ function janelaImovel(){
           <ul class="lista-det">${i.ambientes.map(a=>`<li>${a}</li>`).join('')}</ul>` : ''}
         ${i.diferenciais?.length ? `<h3 class="tit-det">Diferenciais</h3>
           <div class="chips-det">${i.diferenciais.map(a=>`<span>${a}</span>`).join('')}</div>` : ''}
-        <div class="mudar-status">
+        ${ehCliente() ? blocoInteresse(i.nome, i.status==='Disponível') : `<div class="mudar-status">
           <span>Status do imóvel</span>
           <div class="seletor">${ST_IMOVEL.map(([s,c])=>`<button class="${c} ${i.status===s?'ativo':''}" data-status-imovel="${s}">${s}</button>`).join('')}</div>
           ${i.status!=='Disponível' ? `<label class="cliente-unid">${i.status==='Vendido'?'Vendido para':'Em negociação com'}
@@ -1780,7 +1914,7 @@ function janelaImovel(){
             ? `<p class="venda-ok">${ICO.cal} Venda registrada no Financeiro de ${nomeMes(chaveMes(vendaDoImovel(i).data)).toLowerCase()}: ${real2(vendaDoImovel(i).valor)} · ${formaPag(vendaDoImovel(i))}</p>`
             : `<p class="erro" id="erro-ok-venda" ${estado.erroOkVenda?'':'hidden'}>${estado.erroOkVenda||''}</p>
                <button class="btn larga" data-ok-venda style="margin-top:12px">OK, registrar a venda</button>`) : ''}
-        </div>
+        </div>`}
       </div>
     </div></div>`;
 }
@@ -2040,7 +2174,7 @@ function formCliente(D){
   const grupo = (t,c) => `<div class="grupo-f"><div class="rot-campo">${t}</div>${c}</div>`;
   const bairros = [...new Set(estado.imoveis.map(bairroDe).filter(Boolean))].sort();
   const preC = D.pre && clientePorNome(D.original);
-  return `<h2 style="margin:0">${D.pre ? 'Completar cadastro' : D.original ? 'Editar cliente' : 'Cadastrar cliente'}</h2>
+  return `<h2 style="margin:0">${ehCliente() ? (D.pre ? 'Completar meu cadastro' : 'Editar meu cadastro') : D.pre ? 'Completar cadastro' : D.original ? 'Editar cliente' : 'Cadastrar cliente'}</h2>
     <p style="color:var(--muted);margin:4px 0 0">Os campos com * são obrigatórios.</p>
     ${preC && preC.interesse ? `<div class="nota-pre"><b>Interesse anotado no pré-cadastro</b>${esc(preC.interesse)}</div>` : ''}
     <div class="secao-ni">Contato</div>
@@ -2051,18 +2185,18 @@ function formCliente(D){
       ${txt('nascimento','Data de nascimento','','date')}
     </div>
     <div class="secao-ni">Perfil</div>
-    ${grupo('O cliente é', `<div class="chips-f">${PERFIS_CLI.map(p=>ch('perfil',p,p)).join('')}</div>`)}
-    ${grupo('Como chegou até nós', `<div class="chips-f">${ORIGENS_CLI.map(o=>ch('origem',o,o)).join('')}</div>`)}
-    ${grupo('Corretor responsável (carteira)', `<div class="chips-f">${ch('captador',0,'Nenhum ainda')}${estado.corretores.map(c=>ch('captador',c.id,c.nome)).join('')}</div>`)}
-    ${procuraImovel(D.perfil) ? `<div class="secao-ni">O que ele procura</div>
-      <p class="dica-ni" style="margin-top:0">Com isso, o botão "Imóveis para ele" mostra só os imóveis que combinam.</p>
+    ${grupo(ehCliente() ? 'Você é' : 'O cliente é', `<div class="chips-f">${PERFIS_CLI.map(p=>ch('perfil',p,p)).join('')}</div>`)}
+    ${ehCliente() ? '' : grupo('Como chegou até nós', `<div class="chips-f">${ORIGENS_CLI.map(o=>ch('origem',o,o)).join('')}</div>`)}
+    ${ehCliente() ? '' : grupo('Corretor responsável (carteira)', `<div class="chips-f">${ch('captador',0,'Nenhum ainda')}${estado.corretores.map(c=>ch('captador',c.id,c.nome)).join('')}</div>`)}
+    ${procuraImovel(D.perfil) ? `<div class="secao-ni">${ehCliente() ? 'O que você procura' : 'O que ele procura'}</div>
+      <p class="dica-ni" style="margin-top:0">${ehCliente() ? 'Com isso, a imobiliária encontra os imóveis que combinam com você.' : 'Com isso, o botão "Imóveis para ele" mostra só os imóveis que combinam.'}</p>
       ${grupo('Tipo de imóvel', `<div class="chips-f">${TIPOS_IMO.map(t=>multi('bTipos',t)).join('')}</div>`)}
       <div class="campos" style="margin-top:12px">${txt('vmin','Valor de (R$)','Mínimo','text','','decimal')}${txt('vmax','Valor até (R$)','Máximo','text','','decimal')}</div>
       ${grupo('Quartos', `<div class="chips-f">${[1,2,3,4].map(n=>ch('bQuartos',n,n+'+')).join('')}</div>`)}
       ${grupo('Vagas de garagem', `<div class="chips-f">${[1,2,3].map(n=>ch('bVagas',n,n+'+')).join('')}</div>`)}
       ${grupo('Bairro de preferência', `<div class="chips-f">${ch('bBairro','','Qualquer bairro')}${bairros.map(b=>ch('bBairro',b,b)).join('')}</div>`)}
       ${grupo('Faz questão de', `<div class="chips-f">${DIFS_FILTRO.map(([k,t])=>multi('bDifs',k,t)).join('')}</div>`)}` : ''}
-    <div class="secao-ni">${D.original ? 'Nova anotação' : 'Observações'}</div>
+    <div class="secao-ni">${ehCliente() ? 'Recado para a imobiliária' : D.original ? 'Nova anotação' : 'Observações'}</div>
     <textarea class="texto-msg" rows="3" data-ni-txt="obs" placeholder="Ex.: prefere contato à tarde, tem dois filhos, quer mudar até março...">${esc(D.obs)}</textarea>`;
 }
 function salvarCliente(D){
@@ -2281,6 +2415,12 @@ const NAV_MOBILE = ['inicio','negociacao','financeiro','tarefas'];
 const EM_MAIS = ['clientes','imoveis','cadastro','lancamentos'];
 const ICO_MAIS = ic('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>');
 function renderNavMobile(){
+  if (ehCliente()){ // o cliente tem só cinco telas: cabem todas na barra, sem o "Mais"
+    $('#app').classList.remove('sem-nav'); $('#maisMobile').innerHTML = '';
+    $('#navMobile').innerHTML = MENU_CLIENTE.map(id => { const m = MENU.find(x=>x.id===id);
+      return `<button class="${estado.menu===id?'ativo':''}" data-menu="${id}" aria-label="${m.nome}">${m.icone}${m.nome}</button>`; }).join('');
+    return;
+  }
   const semNav = estado.aba==='sitio';
   $('#app').classList.toggle('sem-nav', semNav);
   if (semNav){ $('#navMobile').innerHTML=''; $('#maisMobile').innerHTML=''; return; }
@@ -2305,12 +2445,13 @@ function prepararTabelas(){
 }
 
 function render(){
+  prepararAcesso();
   renderAbas(); renderMenu(); renderNavMobile(); salvarDados();
   if (ouvindo && estado.janela?.tipo!=='rapido'){ ouvindo.abort(); ouvindo = null; }
   // mantém a rolagem da janela aberta quando ela é redesenhada (ex.: tocar numa opção do formulário)
   const chave = estado.filtrosAbertos ? 'filtros' : estado.janela ? 'j-'+estado.janela.tipo+(estado.janela.cat||'')+(estado.janela.msg??'') : estado.imovelAberto!=null ? 'i-'+estado.imovelAberto : '';
   const rolagem = document.querySelector('.janela')?.scrollTop || 0;
-  $('#conteudo').innerHTML = (estado.aba==='sitio' ? telaSitio() : TELAS[estado.menu]()) + janelaForm();
+  $('#conteudo').innerHTML = (estado.aba==='sitio' ? telaSitio() : ehCliente() && TELAS_CLIENTE[estado.menu] ? TELAS_CLIENTE[estado.menu]() : TELAS[estado.menu]()) + rodapeAcesso() + janelaForm();
   const jn = document.querySelector('.janela');
   if (jn && chave && chave===render.chave) jn.scrollTop = rolagem;
   render.chave = chave;
@@ -2396,6 +2537,15 @@ document.addEventListener('click', e=>{
   if (e.target.matches('[data-fechar-mais]')){ estado.mais=false; render(); return; }
   const b = e.target.closest('button, input'); if(!b) return;
   const d = b.dataset;
+  if (ehCliente() && acaoBloqueadaCliente(d)) return;
+  if (d.acao==='entrar-imobiliaria'){ entrarComo('imobiliaria'); avisar('Agora você está vendo o aplicativo como imobiliária.'); render(); $('#conteudo').scrollTop = 0; return; }
+  if (d.acao==='entrar-cliente'){ entrarComo('cliente'); render(); $('#conteudo').scrollTop = 0; return; }
+  if (d.acao==='pre-site'){ estado.janela = { tipo:'pre-site', imovel:'A definir' }; render(); return; }
+  if (d.interesse){
+    const texto = limparTexto(d.interesse); estado.imovelAberto = null; estado.unidade = null;
+    if (euCliente()){ registrarInteresse(texto); estado.menu = 'negociacao'; } else estado.janela = { tipo:'pre-site', imovel:texto };
+    render(); $('#conteudo').scrollTop = 0; return;
+  }
   if (d.unidade){ estado.unidade = d.unidade.split(':').map(Number); estado.fotoUnid = 0; }
   else if (d.imovel){ estado.imovelAberto = Number(d.imovel); estado.fotoUnid = 0; }
   else if (d.fechar!==undefined){ estado.unidade = null; estado.imovelAberto = null; estado.janela = null; estado.filtrosAbertos = false; }
@@ -2612,15 +2762,17 @@ function lerInteresseDoSite(){
   if (!location.hash.startsWith('#interesse')) return false;
   let imovel = '';
   try { imovel = new URLSearchParams(location.hash.split('?')[1] || '').get('imovel') || ''; } catch(e){}
-  imovel = imovel.replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,120) || 'A definir'; // o texto vem do endereço: nada de código
+  imovel = limparTexto(imovel) || 'A definir';
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} // recarregar a página não reabre a janela
-  Object.assign(estado, { aba:'zani', menu:'negociacao', etapaMob:'interessado', mais:false, imovelAberto:null, unidade:null, filtrosAbertos:false });
-  estado.janela = { tipo:'pre-site', imovel };
+  estado.acesso.modo = 'cliente'; salvarAcesso(); // quem vem do site entra como cliente
+  Object.assign(estado, { aba:'zani', menu:'negociacao', etapaMob:'interessado', mais:false, imovelAberto:null, unidade:null, filtrosAbertos:false, janela:null });
+  if (euCliente()) registrarInteresse(imovel); // já fez o pré-cadastro neste aparelho
+  else estado.janela = { tipo:'pre-site', imovel };
   return true;
 }
 addEventListener('hashchange', () => { if (lerInteresseDoSite()) render(); });
 async function iniciar(){
-  carregarDados();
+  carregarDados(); carregarAcesso();
   try { await carregarArquivos(); } catch(e){ console.warn('Arquivos não carregados', e); }
   try { navigator.storage?.persist?.(); } catch(e){}
   lerInteresseDoSite();
