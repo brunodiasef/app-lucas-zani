@@ -642,6 +642,14 @@ body.na-entrada #entrada{position:fixed;inset:0;z-index:60;display:flex;flex-dir
 .entrada-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
 .entrada-links button{border:0;background:none;padding:4px 0;font:inherit;font-size:13.5px;font-weight:600;color:#9a5a00;cursor:pointer;text-decoration:underline}
 .entrada-nota{font-size:12px;line-height:1.45;color:var(--muted);margin:16px 0 0}
+.interesse-neg{background:#fff8ef;border:1px solid #f3dfb0;border-radius:8px;padding:8px 10px;margin:6px 0 10px}
+.interesse-neg span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#9a5a00}
+.interesse-neg b,.card-neg .interesse-neg b{display:block;font-size:13.5px;margin-top:2px;color:var(--ink)}
+.interesse-neg small,.card-neg .interesse-neg small{display:block;margin:3px 0 0;color:#5b6170;font-size:12.5px}
+.interesse-neg a{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;color:#9a5a00}
+.avisar-cor{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:600;color:#1c7a3d;text-decoration:none}
+.avisar-cor:hover{text-decoration:underline}
+.avisar-cor svg{width:15px;height:15px;flex:none}
 .btn-sair{flex:none;display:flex;align-items:center;gap:6px;border:1px solid #3a3f4a;background:transparent;color:#d5d8de;border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .btn-sair:hover{background:#23262d;color:#fff}
 .btn-sair svg{width:16px;height:16px}
@@ -1184,10 +1192,10 @@ const TELAS = {
         ${itens.map(n=>{
           const cap = clientePorNome(n.cliente)?.captador;
           const ultimo = idx===ETAPAS.length-1;
-          return `<div class="card-neg"><b>${n.cliente}</b><small>${n.imovel}</small>
+          return `<div class="card-neg"><b>${n.cliente}</b>${blocoInteresseNeg(n)}
           <div style="display:flex;justify-content:space-between;align-items:center"><span class="tag ${n.origem==='Instagram'?'insta':''}">${n.origem}</span>${n.tel?zap(n.cliente,n.tel,true):''}</div>
           ${n.corretor
-            ? `<button class="corretor-linha" data-encaminhar="${n.id}" title="Trocar corretor">${ICO.user} ${nomeCor(n.corretor)} <span>trocar</span></button>`
+            ? `<button class="corretor-linha" data-encaminhar="${n.id}" title="Trocar corretor">${ICO.user} ${nomeCor(n.corretor)} <span>trocar</span></button>${avisarCorretor(n)}`
             : `<div class="corretor-linha espera">Aguardando encaminhamento do Lucas</div>`}
           ${cap ? `<div class="captado">Captado por ${nomeCor(cap)}</div>` : ''}
           ${ultimo ? (n.reuniao
@@ -1455,7 +1463,7 @@ async function enviarEntrada(){
         estado.tarefas.push({ id:Date.now()+1, titulo:`Completar cadastro de ${nome}`, quando:new Date(Date.now()-1000), feita:false, preCli:nome });
       }
       if (!estado.negocios.some(n=>n.cliente===dono && (n.imovel===imovel || !E.imovel)))
-        estado.negocios.push({ id:Date.now(), cliente:dono, tel:porTel ? porTel.tel : tel, imovel, origem:'Site', etapa:'interessado' });
+        estado.negocios.push({ id:Date.now(), cliente:dono, tel:porTel ? porTel.tel : tel, imovel, origem:'Site', etapa:'interessado', ...(E.imovel && E.det ? { det:E.det } : {}) });
       A.contas.push({ nome:dono, tel:dig, sal, hash });
       abrirSessao('cliente', dono, E.imovel ? 'negociacao' : 'inicio');
       avisar(`${dono.split(' ')[0]}, seu cadastro foi feito. Aguarde o retorno da Zani Imóveis.`);
@@ -1467,9 +1475,9 @@ async function enviarEntrada(){
         ct.sal = novoSal(); ct.hash = await resumoSenha(senha, ct.sal);
       } else if (!ct || await resumoSenha(senha, ct.sal)!==ct.hash) return falha('Celular ou senha incorretos.');
       if (!clientePorNome(ct.nome)) return falha('Não encontramos o seu cadastro. Fale com a Zani Imóveis.');
-      const imovel = E.imovel;
+      const imovel = E.imovel, det = E.det;
       abrirSessao('cliente', ct.nome, imovel ? 'negociacao' : 'inicio');
-      if (imovel) registrarInteresse(imovel); else if (p==='cliente-redefinir') avisar('Senha nova salva.');
+      if (imovel) registrarInteresse(imovel, det); else if (p==='cliente-redefinir') avisar('Senha nova salva.');
     }
   } else {
     const usuario = v('e-usuario').toLowerCase();
@@ -1508,13 +1516,52 @@ function acaoBloqueadaCliente(d){
     || (d.editarCli!==undefined && d.editarCli!==estado.acesso.cliente));
 }
 // Cliente já identificado demonstra interesse em mais um imóvel: entra um novo card na etapa Interessado
-function registrarInteresse(imovel){
+/* o que a imobiliária precisa saber para encaminhar o cliente */
+const LINK_SITE = 'https://brunodiasef.github.io/zani-imoveis/';
+// Dados do imóvel que o site manda junto com o clique em "Acessar aplicativo" (tudo conferido: vem do endereço)
+function lerDetalheSite(p){
+  const num = k => { const v = Number(p.get(k)); return Number.isFinite(v) && v>0 && v<1e10 ? Math.round(v) : 0; };
+  const d = { ref: /^zi-\d{3}$/.test(p.get('ref') || '') ? p.get('ref') : '', fin: ['venda','aluguel'].includes(p.get('fin')) ? p.get('fin') : '',
+    preco: num('preco'), tipo: limparTexto(p.get('tipo')).slice(0,30), bairro: limparTexto(p.get('bairro')).slice(0,40), quartos: num('q'), area: num('area') };
+  return d.ref || d.preco || d.tipo || d.bairro ? d : null;
+}
+function linhasInteresse(n){
+  const d = n.det, L = [];
+  if (d){
+    const p = [d.fin==='aluguel' ? 'Aluguel' : d.fin==='venda' ? 'Venda' : '', d.preco ? real(d.preco) + (d.fin==='aluguel' ? '/mês' : '') : '', d.tipo,
+      d.quartos ? plural(d.quartos,'quarto','quartos') : '', d.area ? d.area+' m²' : ''].filter(Boolean);
+    if (p.length) L.push(p.join(' · '));
+    if (d.bairro) L.push('Bairro ' + d.bairro);
+    return L;
+  }
+  const i = estado.imoveis.find(x=>x.nome===n.imovel); // interesse marcado dentro do aplicativo
+  if (i) return [[categoriaImovel(i), i.area+' m²', real(i.valor), resumoImovel(i)].filter(Boolean).join(' · ')];
+  for (const l of estado.lancamentos) for (const u of l.unidades)
+    if (n.imovel===l.nome+' · Unidade '+u.num) return [['Na planta', plural(u.quartos,'quarto','quartos'), u.area+' m²', real(u.valor)].join(' · ')];
+  return L;
+}
+const semImovelDefinido = n => !n.imovel || n.imovel==='A definir';
+function blocoInteresseNeg(n){
+  const sem = semImovelDefinido(n), c = clientePorNome(n.cliente);
+  const linhas = sem ? [c?.busca ? 'Procura: ' + textoBusca(c.busca) : 'O cliente ainda não escolheu um imóvel.'] : linhasInteresse(n);
+  return `<div class="interesse-neg"><span>Interesse</span><b>${sem ? 'Sem imóvel definido' : esc(n.imovel)}</b>${linhas.map(l=>`<small>${esc(l)}</small>`).join('')}
+    ${n.det?.ref ? `<a href="${LINK_SITE}#/imovel/${n.det.ref}" target="_blank" rel="noopener">Ver anúncio no site ›</a>` : ''}</div>`;
+}
+// Mensagem pronta para o corretor, com o cliente e o interesse
+function avisarCorretor(n){
+  const c = corretor(n.corretor); if (!c?.tel) return '';
+  const linhas = semImovelDefinido(n) ? [] : linhasInteresse(n), primeiro = c.nome.split(' ')[0];
+  const txt = `Olá, ${primeiro}! Tem cliente novo para você atender: ${n.cliente}${n.tel ? ', '+n.tel : ''}. Interesse: ${semImovelDefinido(n) ? 'ainda sem imóvel definido' : n.imovel}`
+    + (linhas.length ? ` (${linhas.join('; ')})` : '') + '.' + (n.det?.ref ? ` Anúncio: ${LINK_SITE}#/imovel/${n.det.ref}` : '');
+  return `<a class="avisar-cor" href="${linkZap(c.tel, txt)}" target="_blank" rel="noopener">${ICONE_ZAP} Avisar ${esc(primeiro)} no WhatsApp</a>`;
+}
+function registrarInteresse(imovel, det=null){
   const eu = euCliente(); if (!eu) return false;
   if (!imovel || imovel==='A definir') return true;
   if (estado.negocios.some(n=>n.cliente===eu.nome && n.imovel===imovel)){ avisar('Você já demonstrou interesse neste imóvel. Aguarde o retorno da Zani Imóveis.'); return true; }
   const semImovel = estado.negocios.find(n=>n.cliente===eu.nome && n.imovel==='A definir' && n.etapa==='interessado');
-  if (semImovel) semImovel.imovel = imovel;
-  else estado.negocios.push({ id:Date.now(), cliente:eu.nome, tel:eu.tel, imovel, origem:'Site', etapa:'interessado' });
+  if (semImovel){ semImovel.imovel = imovel; if (det) semImovel.det = det; }
+  else estado.negocios.push({ id:Date.now(), cliente:eu.nome, tel:eu.tel, imovel, origem:'Site', etapa:'interessado', ...(det ? { det } : {}) });
   avisar('Interesse registrado. Aguarde o retorno da Zani Imóveis.');
   return true;
 }
@@ -1828,7 +1875,8 @@ function janelaForm(){
       ${erro}${botoesJanela('OK')}`;
   } else if (j.tipo==='encaminhar'){
     corpo = `<h2 style="margin:0">Encaminhar para corretor</h2>
-      <p style="color:var(--muted);margin:4px 0 16px"><b>${n.cliente}</b> · ${n.imovel}<br>Escolha o corretor que vai atender este cliente.</p>
+      <p style="color:var(--muted);margin:4px 0 0"><b>${n.cliente}</b>${n.tel ? ' · '+n.tel : ''}</p>${blocoInteresseNeg(n)}
+      <p style="color:var(--muted);margin:0 0 12px">Escolha o corretor que vai atender este cliente.</p>
       <div class="lista-cor">${estado.corretores.map(c=>{
         const atend = estado.negocios.filter(x=>x.corretor===c.id).length;
         return `<label><input type="radio" name="cor" value="${c.id}" ${c.id===(n.corretor||0)?'checked':''}>
@@ -2937,16 +2985,16 @@ async function carregarArquivos(){
 // Abre direto na Negociação, etapa Interessado, com a janela de pré-cadastro.
 function lerInteresseDoSite(){
   if (!location.hash.startsWith('#interesse')) return false;
-  let imovel = '';
-  try { imovel = new URLSearchParams(location.hash.split('?')[1] || '').get('imovel') || ''; } catch(e){}
-  imovel = limparTexto(imovel);
+  let imovel = '', det = null;
+  try { const p = new URLSearchParams(location.hash.split('?')[1] || ''); imovel = p.get('imovel') || ''; det = lerDetalheSite(p); } catch(e){}
+  imovel = limparTexto(imovel); if (!imovel) det = null;
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} // recarregar a página não repete a chegada
   Object.assign(estado, { mais:false, imovelAberto:null, unidade:null, filtrosAbertos:false, janela:null });
   if (ehCliente() && euCliente()){ // cliente já identificado neste aparelho: só registra o novo interesse
-    Object.assign(estado, { aba:'zani', menu:'negociacao' }); registrarInteresse(imovel);
+    Object.assign(estado, { aba:'zani', menu:'negociacao' }); registrarInteresse(imovel, det);
   } else { // cai no card de entrada, com "Sou cliente" já escolhido e o imóvel guardado
     Object.assign(estado.acesso, { sessao:null, cliente:null }); salvarAcesso();
-    estado.entrada = { aba:'cliente', passo:null, imovel: imovel || null };
+    estado.entrada = { aba:'cliente', passo:null, imovel: imovel || null, det };
     $('#entrada').innerHTML = '';
   }
   return true;
