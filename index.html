@@ -642,6 +642,18 @@ body.na-entrada #entrada{position:fixed;inset:0;z-index:60;display:flex;flex-dir
 .entrada-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
 .entrada-links button{border:0;background:none;padding:4px 0;font:inherit;font-size:13.5px;font-weight:600;color:#9a5a00;cursor:pointer;text-decoration:underline}
 .entrada-nota{font-size:12px;line-height:1.45;color:var(--muted);margin:16px 0 0}
+.entrada-card .btn-google{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #c7c9cf;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.entrada-card .btn-google:hover{background:#f6f7f9}
+.entrada-card .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.faixa-rede{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));z-index:70;background:#7a4b00;color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.2);max-width:calc(100vw - 32px);text-align:center}
+.lista-acesso{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0 18px;max-width:640px}
+.linha-acesso{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#fff}
+.linha-acesso+.linha-acesso{border-top:1px solid var(--line)}
+.linha-acesso b{display:block}.linha-acesso small{color:var(--muted);font-size:12.5px;word-break:break-all}
+.add-acesso{display:grid;grid-template-columns:1.4fr 1fr .9fr auto;gap:10px;align-items:end;max-width:760px}
+.add-acesso label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.add-acesso input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}
+@media (max-width:760px){.add-acesso{grid-template-columns:1fr}.add-acesso input{font-size:16px;padding:10px}}
 .interesse-neg{background:#fff8ef;border:1px solid #f3dfb0;border-radius:8px;padding:8px 10px;margin:6px 0 10px}
 .interesse-neg span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#9a5a00}
 .interesse-neg b,.card-neg .interesse-neg b{display:block;font-size:13.5px;margin-top:2px;color:var(--ink)}
@@ -675,6 +687,8 @@ body.na-entrada #entrada{position:fixed;inset:0;z-index:60;display:flex;flex-dir
 <div id="maisMobile"></div>
 <div id="entrada"></div>
 
+<script src="config.js"></script>
+<script src="nuvem.js"></script>
 <script>
 /* ===================== DADOS DE EXEMPLO ===================== */
 const ABAS = [
@@ -729,7 +743,7 @@ const ICO = {
 // Fotos de EXEMPLO (Unsplash, banco de fotos gratuito) — trocar pelas fotos reais depois
 const ARQ = {}; // arquivos enviados (fotos e vídeos) guardados no aparelho: id -> endereço para exibir
 const arq = u => (u||'').startsWith('arq:') ? (ARQ[u.slice(4)] || '') : u;
-const foto = id => (id||'').startsWith('arq:') ? arq(id) : /^(blob|data):/.test(id||"") ? id : `fotos/${id}.jpg`; // exemplos ficam na pasta "fotos"; as enviadas pelo usuário já vêm como endereço próprio
+const foto = id => (id||'').startsWith('arq:') ? arq(id) : /^(blob|data|https?):/.test(id||"") ? id : `fotos/${id}.jpg`; // exemplos ficam na pasta "fotos"; as enviadas pelo usuário já vêm como endereço próprio
 const FOTOS_SALA = ['1505691938895-1758d7feb511','1560185007-cde436f6a4d0','1560448204-e02f11c3d0e2','1600210492486-724fe5c67fb0','1600607687939-ce8a6c25118c','1502672260266-1c1ef2d93688','1522708323590-d24dbb6b0267','1586023492125-27b2c045efd7'];
 const FOTO_COZINHA = '1484154218962-a197022b5858', FOTO_QUARTO = '1616594039964-ae9021a400a0', FOTO_VARANDA = '1600573472550-8090b5e0745e';
 
@@ -1241,9 +1255,11 @@ const TELAS = {
         (i ? painel(i.nome, [categoriaImovel(i), i.area+' m²', real(i.valor), i.status].join(' · '),
           `<button class="btn peq" data-editar-imo="${ix}">Editar</button>`, i.foto ? foto(i.foto) : '') : '');
     }
+    const admin = window.NV_ATIVO && nuvemEhAdmin(); // aba "Acesso": quem da equipe entra no app (só com o banco de dados)
+    if (sub==='acesso') corpo = admin ? nuvemTelaAcesso() : '';
     const rot = {clientes:'cliente',corretor:'corretor',imoveis:'imóvel'}[sub];
-    return cab('Cadastro','Clientes, corretores e imóveis.', `<button class="btn" data-acao="cadastrar">+ Cadastrar ${rot}</button>`) +
-    `<div class="cartao">${subabas('cadastro',[['clientes','Clientes'],['corretor','Corretor'],['imoveis','Imóveis']],sub)}${corpo}</div>`;
+    return cab('Cadastro','Clientes, corretores e imóveis.', rot ? `<button class="btn" data-acao="cadastrar">+ Cadastrar ${rot}</button>` : '') +
+    `<div class="cartao">${subabas('cadastro',[['clientes','Clientes'],['corretor','Corretor'],['imoveis','Imóveis'], ...(admin ? [['acesso','Acesso']] : [])],sub)}${corpo}</div>`;
   },
 
   imoveis(){
@@ -1562,6 +1578,7 @@ function registrarInteresse(imovel, det=null){
   const semImovel = estado.negocios.find(n=>n.cliente===eu.nome && n.imovel==='A definir' && n.etapa==='interessado');
   if (semImovel){ semImovel.imovel = imovel; if (det) semImovel.det = det; }
   else estado.negocios.push({ id:Date.now(), cliente:eu.nome, tel:eu.tel, imovel, origem:'Site', etapa:'interessado', ...(det ? { det } : {}) });
+  if (window.NV_ATIVO) nuvemInteresse(imovel, det);
   avisar('Interesse registrado. Aguarde o retorno da Zani Imóveis.');
   return true;
 }
@@ -1966,7 +1983,7 @@ function confirmarJanela(){
     const e = salvarCliente(j.d); if (e) return e;
     const nome = j.d.nome.trim().replace(/\s+/g,' ');
     atualizarConta(j.d.original, nome, j.d.tel);
-    if (ehCliente()){ estado.menu = 'cadastro'; avisar('Seu cadastro foi salvo. Obrigado!'); return; }
+    if (ehCliente()){ estado.menu = 'cadastro'; if (window.NV_ATIVO) nuvemClienteSalvou(); avisar('Seu cadastro foi salvo. Obrigado!'); return; }
     avisar(j.d.pre ? `${nome}: cadastro completo. A tarefa foi marcada como feita.` : j.d.original ? `${nome}: dados atualizados.` : `${nome} cadastrado.`);
     if (!j.d.original){ estado.menu = 'clientes'; estado.aba = 'zani'; estado.filtroCli = null; }
     estado.proxJanela = { tipo:'ficha-cliente', cli:nome, focado:true };
@@ -2672,7 +2689,7 @@ function prepararTabelas(){
 
 function render(){
   prepararAcesso();
-  if (!estado.acesso.sessao){ if (!$('#entrada').innerHTML) renderEntrada(); return; }
+  if (!estado.acesso.sessao){ if (window.NV_ATIVO) return; if (!$('#entrada').innerHTML) renderEntrada(); return; }
   renderAbas(); renderMenu(); renderNavMobile(); salvarDados();
   if (ouvindo && estado.janela?.tipo!=='rapido'){ ouvindo.abort(); ouvindo = null; }
   // mantém a rolagem da janela aberta quando ela é redesenhada (ex.: tocar numa opção do formulário)
@@ -2741,7 +2758,7 @@ document.addEventListener('keydown', e=>{ // Enter no "adicionar outro" adiciona
 document.addEventListener('change', e=>{
   const tipo = e.target.dataset.upload, D = estado.janela?.d; if (!tipo || !D) return;
   const arquivos = [...e.target.files].filter(f => f.type.startsWith(tipo==='fotos' ? 'image/' : 'video/'));
-  arquivos.forEach(f => { const id = Date.now().toString(36)+Math.random().toString(36).slice(2,8); ARQ[id] = URL.createObjectURL(f); D[tipo].push('arq:'+id); guardarArquivo(id, f); });
+  arquivos.forEach(f => { const id = Date.now().toString(36)+Math.random().toString(36).slice(2,8); ARQ[id] = URL.createObjectURL(f); D[tipo].push('arq:'+id); if (window.NV_ATIVO) nuvemEnviarArquivo(id, f); else guardarArquivo(id, f); });
   if (arquivos.length) avisar(`${plural(arquivos.length, tipo==='fotos'?'foto adicionada':'vídeo adicionado', tipo==='fotos'?'fotos adicionadas':'vídeos adicionados')}.`);
   render();
 });
@@ -2764,7 +2781,7 @@ document.addEventListener('click', e=>{
   if (e.target.matches('[data-fechar-mais]')){ estado.mais=false; render(); return; }
   const b = e.target.closest('button, input'); if(!b) return;
   const d = b.dataset;
-  if (d.acao==='sair'){ sair(); return; }
+  if (d.acao==='sair'){ if (window.NV_ATIVO) nuvemSair(); else sair(); return; }
   if (ehCliente() && acaoBloqueadaCliente(d)) return;
   if (d.interesse){
     estado.imovelAberto = null; estado.unidade = null; estado.menu = 'negociacao';
@@ -2945,6 +2962,8 @@ function paraTexto(){
 let ultimoSalvo = '', ultimoBruto = '';
 const semCarimbo = t => t.replace(/"salvo":\d+,?/, ''); // a hora do salvamento não conta como mudança
 function salvarDados(){
+  if (window.NV_CLIENTE) return;
+  if (window.NV_ATIVO) nuvemAgendar();
   try { const t = paraTexto(), c = semCarimbo(t); if (c !== ultimoSalvo){ localStorage.setItem(CHAVE_DADOS, t); ultimoSalvo = c; ultimoBruto = t; } }
   catch(e){ if (!salvarDados.avisou){ salvarDados.avisou = true; console.warn('Não foi possível guardar os dados', e); } }
 }
@@ -2984,6 +3003,7 @@ async function carregarArquivos(){
 // Chegada pelo site (botão "Acessar aplicativo"): endereço terminado em #interesse?imovel=Nome do imóvel.
 // Abre direto na Negociação, etapa Interessado, com a janela de pré-cadastro.
 function lerInteresseDoSite(){
+  if (window.NV_ATIVO) return nuvemInteresseSite();
   if (!location.hash.startsWith('#interesse')) return false;
   let imovel = '', det = null;
   try { const p = new URLSearchParams(location.hash.split('?')[1] || ''); imovel = p.get('imovel') || ''; det = lerDetalheSite(p); } catch(e){}
@@ -3003,6 +3023,7 @@ addEventListener('hashchange', () => { if (lerInteresseDoSite()) render(); });
 // Duas abas do aplicativo abertas no mesmo navegador: quando uma grava, a outra passa a mostrar a mesma coisa.
 // Sem isto, a aba que ficou para trás gravava os dados antigos por cima e apagava o que a outra tinha feito.
 function sincronizarAbas(){
+  if (window.NV_ATIVO) return;
   try {
     adotarContas(lerGuardado(localStorage, CHAVE_ACESSO));
     const t = localStorage.getItem(CHAVE_DADOS);
@@ -3015,6 +3036,7 @@ addEventListener('storage', e => { if (e.key===CHAVE_DADOS || e.key===CHAVE_ACES
 document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible') sincronizarAbas(); });
 async function iniciar(){
   carregarDados(); carregarAcesso();
+  if (nuvemConfigurada()){ Object.assign(estado.acesso, { sessao:null, cliente:null }); return iniciarNuvem(); }
   try { await carregarArquivos(); } catch(e){ console.warn('Arquivos não carregados', e); }
   try { navigator.storage?.persist?.(); } catch(e){}
   lerInteresseDoSite();
