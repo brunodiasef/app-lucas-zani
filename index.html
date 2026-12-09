@@ -693,7 +693,6 @@ body.na-entrada #entrada{position:fixed;inset:0;z-index:60;display:flex;flex-dir
 /* ===================== DADOS DE EXEMPLO ===================== */
 const ABAS = [
   { id:'zani', nome:'Zani Imóveis' },
-  { id:'sitio', nome:'Sítio' },
 ];
 
 const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -706,6 +705,7 @@ const MENU = [
   { id:'imoveis',     nome:'Imóveis',     icone:ic('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M10 21v-4h4v4"/>') },
   { id:'tarefas',     nome:'Tarefas',     icone:ic('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>') },
   { id:'lancamentos', nome:'Lançamentos', icone:ic('<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/>') },
+  { id:'obra',        nome:'Obra',        icone:ic('<path d="M2 20h20"/><path d="M4 20v-4a8 8 0 0 1 16 0v4"/><path d="M10 8V5h4v3"/><path d="M12 8v4"/>') },
 ];
 
 const ETAPAS = [
@@ -1779,7 +1779,7 @@ function janelaForm(){
   let corpo;
   const erro = j.erro ? `<p class="erro">${j.erro}</p>` : '';
   if (j.tipo==='sitio-gasto'){
-    corpo = `<h2 style="margin:0">Novo gasto do sítio</h2>
+    corpo = `<h2 style="margin:0">Novo gasto da obra</h2>
       <p style="color:var(--muted);margin:4px 0 16px">O valor é dividido entre os sócios conforme a divisão da sociedade.</p>
       <div class="campos">
         <label class="largo">Descrição<input type="text" id="g-desc" placeholder="Ex.: Arame para a cerca"></label>
@@ -2556,18 +2556,18 @@ estado.sitio = {
   parte: 50, // % do Lucas na sociedade (o Marcos fica com o resto)
   filtroCat:'todas', filtroMes:'todos',
   lancamentos: [
-    { id:1,  data:diasAtras(75), descricao:'Arame farpado para a cerca',        categoria:'Materiais',   qtd:'3 rolos',  valor:1140,   pagoPor:'lucas' },
-    { id:2,  data:diasAtras(70), descricao:'Mourões de eucalipto',              categoria:'Materiais',   qtd:'40 un.',   valor:1600,   pagoPor:'marcos' },
-    { id:3,  data:diasAtras(62), descricao:'Salário do caseiro',                categoria:'Mão de obra', qtd:'',         valor:2200,   pagoPor:'lucas' },
-    { id:4,  data:diasAtras(55), descricao:'Ração para o gado',                 categoria:'Insumos',     qtd:'10 sacos', valor:980,    pagoPor:'marcos' },
-    { id:5,  data:diasAtras(48), descricao:'Diesel para o trator',              categoria:'Combustível', qtd:'120 L',    valor:744,    pagoPor:'lucas' },
-    { id:6,  data:diasAtras(40), descricao:'Conta de luz',                      categoria:'Contas',      qtd:'',         valor:312.40, pagoPor:'marcos' },
-    { id:7,  data:diasAtras(33), descricao:'Salário do caseiro',                categoria:'Mão de obra', qtd:'',         valor:2200,   pagoPor:'lucas' },
-    { id:8,  data:diasAtras(27), descricao:'Conserto da bomba d\'água',         categoria:'Manutenção',  qtd:'',         valor:650,    pagoPor:'marcos' },
-    { id:9,  data:diasAtras(20), descricao:'Adubo e mudas de frutíferas',       categoria:'Insumos',     qtd:'25 mudas', valor:870,    pagoPor:'lucas' },
-    { id:10, data:diasAtras(12), descricao:'Telhas para o galpão',              categoria:'Materiais',   qtd:'60 un.',   valor:1380,   pagoPor:'lucas' },
-    { id:11, data:diasAtras(6),  descricao:'Conta de luz',                      categoria:'Contas',      qtd:'',         valor:298.90, pagoPor:'lucas' },
-    { id:12, data:diasAtras(3),  descricao:'Gasolina para a roçadeira',         categoria:'Combustível', qtd:'20 L',     valor:128,    pagoPor:'marcos' },
+    { id:1, data:diasAtras(75), descricao:'Cimento CP-II', categoria:'Materiais', qtd:'50 sacos', valor:1890, pagoPor:'lucas' },
+    { id:2, data:diasAtras(70), descricao:'Tijolos de 8 furos', categoria:'Materiais', qtd:'3.000 un.', valor:2400, pagoPor:'marcos' },
+    { id:3, data:diasAtras(62), descricao:'Pedreiro e servente (quinzena)', categoria:'Mão de obra', qtd:'', valor:3200, pagoPor:'lucas' },
+    { id:4, data:diasAtras(55), descricao:'Areia e brita', categoria:'Insumos', qtd:'2 caminhões', valor:1450, pagoPor:'marcos' },
+    { id:5, data:diasAtras(48), descricao:'Frete do material', categoria:'Combustível', qtd:'', valor:380, pagoPor:'lucas' },
+    { id:6, data:diasAtras(40), descricao:'Conta de luz da obra', categoria:'Contas', qtd:'', valor:212.4, pagoPor:'marcos' },
+    { id:7, data:diasAtras(33), descricao:'Pedreiro e servente (quinzena)', categoria:'Mão de obra', qtd:'', valor:3200, pagoPor:'lucas' },
+    { id:8, data:diasAtras(27), descricao:'Conserto da betoneira', categoria:'Manutenção', qtd:'', valor:450, pagoPor:'marcos' },
+    { id:9, data:diasAtras(20), descricao:'Ferragens e vergalhões', categoria:'Insumos', qtd:'40 barras', valor:1870, pagoPor:'lucas' },
+    { id:10, data:diasAtras(12), descricao:'Telhas', categoria:'Materiais', qtd:'600 un.', valor:2380, pagoPor:'lucas' },
+    { id:11, data:diasAtras(6), descricao:'Conta de água da obra', categoria:'Contas', qtd:'', valor:98.9, pagoPor:'lucas' },
+    { id:12, data:diasAtras(3), descricao:'Gasolina do gerador', categoria:'Combustível', qtd:'20 L', valor:128, pagoPor:'marcos' },
   ],
   // Acerto = um sócio paga ao outro para equilibrar as contas
   acertos: [ { id:1, data:diasAtras(30), de:'marcos', para:'lucas', valor:1000, obs:'Acerto parcial' } ],
@@ -2585,6 +2585,7 @@ function contasSitio(){
   }
   return { total, ...r };
 }
+TELAS.obra = () => telaSitio();
 function telaSitio(){
   const S = estado.sitio, c = contasSitio(), sub = estado.sub.sitio || 'lancamentos';
   const credor = c.lucas.saldo >= 0 ? 'lucas' : 'marcos', valorSaldo = Math.abs(c.lucas.saldo);
@@ -2630,7 +2631,7 @@ function telaSitio(){
       </tbody></table></div>`;
   }
 
-  return cab('Financeiro do sítio', `Prestação de contas da sociedade entre ${SOCIOS.lucas} e ${SOCIOS.marcos}: materiais, gastos e custos.`,
+  return cab('Obra', `Prestação de contas da obra entre ${SOCIOS.lucas} e ${SOCIOS.marcos}: materiais, mão de obra e custos.`,
       `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-acao-sitio="acerto">Registrar acerto</button><button class="btn" data-acao-sitio="gasto">+ Novo gasto</button></div>`) + `
     <div class="sociedade">
       <span>Divisão da sociedade</span>
@@ -2655,7 +2656,7 @@ function telaSitio(){
 
 // Celular: barra de baixo com as telas mais usadas + "Mais" para o resto
 const NAV_MOBILE = ['inicio','negociacao','financeiro','tarefas'];
-const EM_MAIS = ['clientes','imoveis','cadastro','lancamentos'];
+const EM_MAIS = ['clientes','imoveis','cadastro','lancamentos','obra'];
 const ICO_MAIS = ic('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>');
 function renderNavMobile(){
   if (ehCliente()){ // o cliente tem só cinco telas: cabem todas na barra, sem o "Mais"
